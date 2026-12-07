@@ -43,4 +43,11 @@ class Config:
     mastery_window: int = 20        # [SUPOSIÇÃO] janela (episódios) usada para medir o domínio
     review_prob: float = 0.3        # [SUPOSIÇÃO] chance de revisar um truque antigo
 
+    # --- Quem escolhe o comando de cada sessão (segundo agente) -----------
+    trainer_mode: str = "ia"        # "ia" = Adestrador IA (padrão) | "fases" = regra fixa | "aleatorio"
+    trainer_strategy: str = "ucb1"  # [SUPOSIÇÃO] exploração do adestrador: "ucb1" (Aula 09) ou "epsilon"
+    trainer_c: float = 0.3          # [SUPOSIÇÃO] constante do UCB1 do adestrador
+    trainer_epsilon: float = 0.2    # [SUPOSIÇÃO] exploração do adestrador no modo ε-greedy
+    trainer_alpha: float = 0.3      # [SUPOSIÇÃO] taxa das médias móveis de nota e progresso
+
     seed: int = 42

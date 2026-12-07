@@ -64,3 +64,12 @@ Q0 = 0 (padrão)                     80.0  ...                1.402
 Q0 = 1 (otimista)                   60.0  ...                1.320
 
 [2 rows x 7 columns]
+
+E7
+                       ep_ate_100pct_mediana  ...  acerto_final
+adestrador                                   ...              
+Adestrador IA (UCB1)                  100.0  ...         1.000
+Comando aleatório                     260.0  ...         1.000
+Regra fixa (fases)                    130.0  ...         0.981
+
+[3 rows x 6 columns]

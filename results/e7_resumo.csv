@@ -1,0 +1,4 @@
+adestrador,ep_ate_100pct_mediana,nunca_100pct,ep_ultimo_truque_mediana,acerto_medio_ep200_600,aval_em_100pct_ep200_600,acerto_final
+Adestrador IA (UCB1),100.0,0,84.5,1.0,0.998,1.0
+Comando aleatório,260.0,0,198.5,0.991,0.876,1.0
+Regra fixa (fases),130.0,0,110.0,0.982,0.398,0.981

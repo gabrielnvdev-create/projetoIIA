@@ -16,6 +16,7 @@ E3  Memória que enfraquece: retenção sem treino e re-treino
 E4  Políticas de exploração: ε-greedy × UCB1 × softmax
 E5  Progressão por fases (currículo) × todos os comandos desde o início
 E6  Melhoria: inicialização otimista da tabela Q
+E7  Segundo agente: Adestrador IA × regra fixa (fases) × comando aleatório
 """
 
 from __future__ import annotations
@@ -58,7 +59,10 @@ plt.rcParams.update({
 
 
 def curve(seed: int, eps=EPISODES, **kw) -> tuple[np.ndarray, float, object]:
-    """Treina e devolve a curva de acerto no teste (a cada EVAL_EVERY episódios)."""
+    """Treina e devolve a curva de acerto no teste (a cada EVAL_EVERY episódios).
+    E1–E6 estudam o CACHORRO com o adestrador de regra fixa (fases), para isolar
+    o efeito do algoritmo dele; o E7 compara os adestradores."""
+    kw = {"trainer_mode": "fases", **kw}
     t = build(seed=seed, **kw)
     pts = []
     for _ in range(eps // EVAL_EVERY):
@@ -163,7 +167,7 @@ def e3_memory():
     rows = []
     for thr in [0.0, 0.05, 0.10]:
         for sd in TEST_SEEDS:
-            t = build(seed=sd, use_curriculum=False, decay_rate=0.0, recall_threshold=thr)
+            t = build(seed=sd, use_curriculum=False, decay_rate=0.0, recall_threshold=thr, trainer_mode="fases")
             t.train(EPISODES)
             q0 = t.agent.Q.copy()
             for h in horizons:
@@ -174,14 +178,14 @@ def e3_memory():
     # re-treino depois de 200 episódios parado (limiar padrão 0,05)
     relearn = []
     for sd in TEST_SEEDS:
-        t = build(seed=sd, use_curriculum=False, decay_rate=0.0)
+        t = build(seed=sd, use_curriculum=False, decay_rate=0.0, trainer_mode="fases")
         t.train(EPISODES)
         t.agent.Q *= (1 - 0.02) ** 200
         n = 0
         while evaluate(t.agent, max_steps=t.env.max_steps, repeats=REPEATS).success_rate < 1.0 and n < 1000:
             t.train(5)
             n += 5
-        fresh = build(seed=sd, use_curriculum=False, decay_rate=0.0)
+        fresh = build(seed=sd, use_curriculum=False, decay_rate=0.0, trainer_mode="fases")
         m = 0
         while evaluate(fresh.agent, max_steps=fresh.env.max_steps, repeats=REPEATS).success_rate < 1.0 and m < 1000:
             fresh.train(5)
@@ -279,6 +283,51 @@ def e6_optimistic():
     return df
 
 
+def e7_adestrador():
+    """Quem escolhe o comando: o Adestrador IA, a regra fixa das fases ou o acaso.
+    600 episódios, com fases e esquecimento ligados (o cenário em que revisar importa)."""
+    eps = 600
+    modes = [("Adestrador IA (UCB1)", dict(trainer_mode="ia", trainer_strategy="ucb1")),
+             ("Regra fixa (fases)", dict(trainer_mode="fases")),
+             ("Comando aleatório", dict(trainer_mode="aleatorio"))]
+    rows, groups = [], {}
+    for name, kw in modes:
+        cs = []
+        for sd in TEST_SEEDS:
+            c, _, t = curve(sd, eps=eps, **kw)
+            cs.append(c)
+            first = first_full(c)
+            after = c[int(first // EVAL_EVERY):] if not np.isnan(first) else np.array([np.nan])
+            rows.append({"adestrador": name, "seed": sd, "ep_ate_100pct": first,
+                         "ep_ultimo_truque": t.curriculum.unlock_log[-1][1] if len(t.curriculum.unlock_log) == 5 else np.nan,
+                         "acerto_medio_ep200_600": float(c[20:].mean()),
+                         "aval_em_100pct_ep200_600": float((c[20:] >= 1.0).mean()),
+                         "acerto_final": float(c[-1])})
+        groups[name] = np.array(cs)
+    df = pd.DataFrame(rows)
+    df.to_csv(RESULTS / "e7_adestrador.csv", index=False)
+
+    x = np.arange(1, eps // EVAL_EVERY + 1) * EVAL_EVERY
+    fig, ax = plt.subplots(figsize=(9, 5))
+    for i, (name, arr) in enumerate(groups.items()):
+        m, s = arr.mean(0), arr.std(0)
+        ax.fill_between(x, np.clip(m - s, 0, 1), np.clip(m + s, 0, 1), color=SERIES[i], alpha=0.15, lw=0)
+        ax.plot(x, m, color=SERIES[i], label=name)
+    ax.set_ylim(0, 1.05)
+    ax.set_xlim(0, eps)
+    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
+    ax.set_xlabel("episódios de treino")
+    ax.set_ylabel("acerto no teste do cachorro")
+    ax.set_title("E7 · Quem escolhe o comando: Adestrador IA × regra fixa × acaso", loc="left")
+    ax.legend(loc="lower right")
+    fig.text(0.01, 0.01, f"Média ± desvio-padrão em {len(TEST_SEEDS)} sementes de teste · fases e esquecimento ligados",
+             color=MUTED, fontsize=9)
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fig.savefig(ASSETS / "e7_adestrador.png", dpi=160)
+    plt.close(fig)
+    return df
+
+
 def summarize(df, key):
     return df.groupby(key).agg(
         ep_ate_100pct_mediana=("ep_ate_100pct", "median"),
@@ -313,3 +362,13 @@ if __name__ == "__main__":
     s6["passos_medios_final"] = d6.groupby("inicializacao").passos_medios_final.mean().round(3)
     print("\nE6\n", s6)
     s6.to_csv(RESULTS / "e6_resumo.csv")
+    d7 = e7_adestrador()
+    s7 = d7.groupby("adestrador").agg(
+        ep_ate_100pct_mediana=("ep_ate_100pct", "median"),
+        nunca_100pct=("ep_ate_100pct", lambda s: int(s.isna().sum())),
+        ep_ultimo_truque_mediana=("ep_ultimo_truque", "median"),
+        acerto_medio_ep200_600=("acerto_medio_ep200_600", "mean"),
+        aval_em_100pct_ep200_600=("aval_em_100pct_ep200_600", "mean"),
+        acerto_final=("acerto_final", "mean")).round(3)
+    print("\nE7\n", s7)
+    s7.to_csv(RESULTS / "e7_resumo.csv")

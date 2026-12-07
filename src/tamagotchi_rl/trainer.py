@@ -1,5 +1,11 @@
 """
-TREINADOR: liga agente e ambiente (o laço percepção → ação → recompensa).
+LAÇO DE INTERAÇÃO: liga os agentes ao ambiente (percepção → ação → recompensa).
+
+Dois agentes participam:
+* o CACHORRO (agents.py) escolhe a ação e aprende com o biscoito;
+* o ADESTRADOR (adestrador.py), no modo "ia", escolhe qual comando treinar e
+  aprende com o progresso do cachorro. Nos outros modos, o comando vem de uma
+  regra fixa (fases) ou é sorteado.
 
 Dois modos:
 * AUTOMÁTICO — o ambiente faz o papel do dono e dá o biscoito sozinho quando
@@ -20,6 +26,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from .agents import Decision, TabularAgent
+from .adestrador import AdestradorAgent, TrainerDecision
 from .curriculum import Curriculum
 from .environment import ACTIONS, COMMANDS, DogEnvironment, state_index, states_of_command
 from .oracle import optimal_steps
@@ -37,6 +44,7 @@ class EpisodeResult:
     steps: int = 0
     optimal_steps: int = 0
     unlocked: str | None = None                   # truque liberado neste episódio (currículo)
+    trainer: TrainerDecision | None = None        # por que o adestrador IA escolheu o comando
 
 
 class Trainer:
@@ -47,8 +55,13 @@ class Trainer:
         curriculum: Curriculum | None = None,
         decay_rate: float = 0.0,
         rng: np.random.Generator | None = None,
+        adestrador: AdestradorAgent | None = None,
+        trainer_mode: str = "fases",
     ):
         self.env, self.agent, self.curriculum = env, agent, curriculum
+        self.adestrador = adestrador
+        self.trainer_mode = trainer_mode
+        self._decision: TrainerDecision | None = None
         self.decay_rate = decay_rate
         self.rng = rng if rng is not None else np.random.default_rng()
         self.history: list[EpisodeResult] = []
@@ -57,10 +70,19 @@ class Trainer:
         self._manual: dict | None = None
 
     # ------------------------------------------------------------------ util
+    def available_commands(self) -> tuple[str, ...]:
+        """Truques que já podem ser treinados (todos, se as fases estiverem desligadas)."""
+        return self.curriculum.active if self.curriculum is not None else COMMANDS
+
     def _pick_command(self) -> str:
-        if self.curriculum is not None:
+        self._decision = None
+        available = self.available_commands()
+        if self.trainer_mode == "ia" and self.adestrador is not None:
+            self._decision = self.adestrador.choose(available)
+            return self._decision.command
+        if self.trainer_mode == "fases" and self.curriculum is not None:
             return self.curriculum.next_command(self.rng)
-        return COMMANDS[self.rng.integers(len(COMMANDS))]
+        return available[self.rng.integers(len(available))]
 
     def _forget_others(self, trained: str) -> None:
         if self.decay_rate <= 0:
@@ -70,6 +92,9 @@ class Trainer:
 
     def _close_episode(self, res: EpisodeResult) -> EpisodeResult:
         self.agent.end_episode()
+        if self.adestrador is not None:
+            # o adestrador observa toda sessão (inclusive as do modo manual)
+            self.adestrador.observe(res.command, res.success, res.steps)
         self._forget_others(res.command)
         if self.curriculum is not None:
             unlocked_before = self.curriculum.unlocked
@@ -80,10 +105,12 @@ class Trainer:
 
     # ------------------------------------------------------------ modo automático
     def run_episode(self, command: str | None = None, posture: str | None = None) -> EpisodeResult:
+        t0 = time.perf_counter()
         command = command or self._pick_command()
         s = self.env.reset(command, posture)
         res = EpisodeResult(len(self.history) + 1, command, self.env.posture,
-                            optimal_steps=optimal_steps(command, self.env.posture))
+                            optimal_steps=optimal_steps(command, self.env.posture), trainer=self._decision)
+        self._decision = None
         decision: Decision | None = self.agent.decide(s)
         while decision is not None:
             step = self.env.step(decision.action)
@@ -98,17 +125,16 @@ class Trainer:
                 res.success = step.terminated  # sucesso = recebeu o biscoito
                 decision = None
         res.steps = len(res.actions)
+        self.train_seconds += time.perf_counter() - t0
         return self._close_episode(res)
 
     def train(self, n_episodes: int, callback=None) -> list[EpisodeResult]:
-        t0 = time.perf_counter()
         out = []
         for _ in range(n_episodes):
-            r = self.run_episode()
+            r = self.run_episode()  # cada episódio já soma seu tempo em train_seconds
             out.append(r)
             if callback is not None:
                 callback(r)
-        self.train_seconds += time.perf_counter() - t0
         return out
 
     # --------------------------------------------------------------- modo manual

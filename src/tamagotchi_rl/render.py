@@ -84,7 +84,8 @@ def svg(pose: str, emote: str | None = None, scale: int = 12, caption: str = "")
     pad = scale * 2
     W, H = w + 2 * pad, h + 2 * pad + (scale * 2 if caption else 0)
     parts = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
+        f'style="max-width:100%;height:auto">',
         f'<rect width="{W}" height="{H}" rx="{scale*2}" fill="#0b1a0f"/>',
     ]
     for y, row in enumerate(rows):

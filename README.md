@@ -3,14 +3,16 @@
 > *"Programamos o cachorro para aprender a sentar. Não programamos o cachorro para sentar."*
 
 **Disciplina:** Introdução à Inteligência Artificial (IMD3001)
+**Semestre:** `[preencher]`
 **Professor:** André Fonseca
+**Turma:** `[preencher]`
 
 ## Integrantes do grupo
 
-* Gabriel do Nascimento Vieira (20230035434)
-* João Victor Martins (20220004701)
-* Thiago Benevides (20210063576)
-* Paulo Carvalho (20250065870)
+* Gabriel do Nascimento Vieira (`[Matrícula]`)
+* João Victor Martins (`[Matrícula]`)
+* Thiago Benevides (`[Matrícula]`)
+* Paulo Carvalho (`[Matrícula]`)
 
 ## Descrição do projeto
 
@@ -20,9 +22,17 @@ Tamagotchi. O usuário dá um comando ao cachorro ("senta", "rola"...), o cachor
 biscoito quando acerta e ajusta o comportamento. No início, as tentativas são caóticas; com o treino, ele
 converge para as ações certas. Tudo isso acontece **na frente do usuário**, com a tabela Q visível.
 
-O agente usa **Q-learning** (α = 0,3 e ε-greedy com 10% de exploração, como no pitch) sobre um ambiente em
-que alguns truques exigem uma **sequência de ações**: para rolar, o cachorro precisa estar deitado; para
-dar a pata, precisa estar sentado. O projeto também implementa as outras ideias do pitch:
+O projeto tem **dois agentes de IA**:
+
+* **🐶 O cachorro (aprendiz)** usa **Q-learning** (α = 0,3 e ε-greedy com 10% de exploração, como no pitch)
+  para aprender qual ação cada comando pede. Alguns truques exigem uma **sequência de ações**: para rolar,
+  ele precisa estar deitado; para dar a pata, precisa estar sentado.
+* **🎓 O Adestrador IA** aprende **qual comando treinar e quando revisar**. Ele não vê a tabela Q do
+  cachorro: só observa o resultado de cada sessão e prefere o truque em que o cachorro mais está
+  melhorando ou esquecendo. A ideia vem do *Teacher-Student Curriculum Learning*, com escolha por UCB1.
+
+No modo manual, o adestrador é você, e o Adestrador IA apenas sugere o próximo truque. O projeto também
+implementa as outras ideias do pitch:
 
 * **memória que enfraquece:** sem treino, os pesos decaem;
 * **progressão por fases:** nome → "senta" → "deita" → "rola" → "dá a pata".
@@ -54,18 +64,20 @@ streamlit run src/app.py
 # Reproduzir todos os experimentos e gráficos (≈ 30 s; gera results/*.csv e assets/*.png)
 python src/run_experiments.py
 
-# Testes automatizados (20 testes)
+# Testes automatizados (25 testes)
 python -m pytest
 ```
 
 **Roteiro sugerido para a demonstração ao vivo:**
 1. Aba **🍪 Treinar você mesmo**: dê o comando "senta", peça "Cachorro, tente!" e dê ou negue o biscoito.
    O painel ao lado mostra a tabela Q do estado e a atualização numérica do Q-learning.
-2. Aba **⚡ Treino automático**: rode 300 episódios e veja o caos virar convergência, com os truques
-   sendo liberados por fases.
+2. Aba **⚡ Treino automático**: rode 300 episódios e veja o caos virar convergência. A cada quadro,
+   aparece qual truque o Adestrador IA escolheu e por quê.
 3. Aba **🧠 Mente do cachorro**: veja a tabela Q colorida e compare o caminho aprendido com o ótimo da BFS.
-4. Aba **📊 Métricas**: clique em "Passar um tempo sem treinar" para mostrar a memória enfraquecendo.
-5. Na barra lateral, troque o algoritmo, α, γ, ε ou a exploração, clique em **Aplicar** e repita.
+4. Aba **🎓 Mente do adestrador**: veja a nota, o progresso e as sessões de cada truque.
+5. Aba **📊 Métricas**: clique em "Passar um tempo sem treinar" para mostrar a memória enfraquecendo.
+6. Na barra lateral, troque o algoritmo do cachorro, α, γ, ε ou o adestrador (IA, regra fixa ou
+   aleatório), clique em **Aplicar e reiniciar** e repita.
 
 ## Estrutura de arquivos
 
@@ -73,13 +85,14 @@ python -m pytest
 tamagotchi-rl/
 ├── src/
 │   ├── app.py                  # interface Streamlit (só apresentação, sem lógica de IA)
-│   ├── run_experiments.py      # experimentos E1–E6 (validação e teste)
+│   ├── run_experiments.py      # experimentos E1–E7 (validação e teste)
 │   └── tamagotchi_rl/          # pacote com a lógica, separado por responsabilidade
 │       ├── environment.py      # AMBIENTE: comandos, posturas, transições, recompensa
-│       ├── agents.py           # AGENTES: Q-learning, SARSA, aleatório; memória que enfraquece
+│       ├── agents.py           # AGENTE 1, o cachorro: Q-learning, SARSA, aleatório; memória que enfraquece
+│       ├── adestrador.py       # AGENTE 2, o adestrador: escolhe o comando pelo progresso do cachorro
 │       ├── exploration.py      # políticas de exploração: ε-greedy, UCB1, softmax
-│       ├── trainer.py          # laço agente↔ambiente (modo automático e modo manual)
-│       ├── curriculum.py       # progressão por fases
+│       ├── trainer.py          # laço de interação dos agentes com o ambiente (automático e manual)
+│       ├── curriculum.py       # progressão por fases (quais truques já estão liberados)
 │       ├── oracle.py           # BFS: caminho ótimo, usado só para avaliar
 │       ├── metrics.py          # métricas de desempenho e avaliação de teste
 │       ├── render.py           # pixel art do cachorro (SVG)
@@ -102,17 +115,31 @@ Protocolo: os parâmetros foram analisados em **10 sementes de validação**; os
 reportados em **30 sementes de teste diferentes**. O "teste" mede a política sem exploração e sem
 aprendizado nos **15 pares (comando, postura)**, 5 vezes cada. Detalhes em [`docs/modelagem.md`](docs/modelagem.md).
 
+E1 a E6 estudam o **cachorro**, com o adestrador de regra fixa (fases), para isolar o efeito do algoritmo dele:
+
 | Métrica (400 episódios, 30 sementes de teste) | Q-learning | SARSA | Aleatório |
 |---|---|---|---|
 | Episódios até 100% no teste (mediana [P25–P75]) | 130 [120–130] | 130 [120–130] | nunca |
 | Acerto final no teste | 98,2% | 97,9% | 52,0% (sorte) |
 | Caminhos ótimos (iguais aos da BFS) | 84,3% | 84,7% | 21,3% |
 | Passos médios até o biscoito (ótimo = 1,27) | 1,44 | 1,43 | 2,64 |
-| Tempo de treino (400 episódios) | ≈ 14 ms | ≈ 16 ms | ≈ 10 ms |
+| Tempo de treino (400 episódios) | ≈ 10–15 ms | ≈ 13–16 ms | ≈ 8–10 ms |
 
 ![Curvas de aprendizado](assets/e1_curvas_algoritmos.png)
 
+O E7 compara **quem escolhe o comando** (600 episódios, fases e esquecimento ligados, 30 sementes de teste):
+
+| Adestrador | Episódios até 100% (mediana) | Último truque liberado (mediana) | Avaliações em 100% entre os episódios 200 e 600 |
+|---|---|---|---|
+| **Adestrador IA (UCB1)** | **100** | 84,5 | **99,8%** |
+| Regra fixa (fases) | 130 | 110 | 39,8% |
+| Comando aleatório | 260 | 198,5 | 87,6% |
+
+![Adestrador IA × regra fixa × aleatório](assets/e7_adestrador.png)
+
 **Principais achados**
+* **O Adestrador IA ensina mais rápido e combate o esquecimento:** com a regra fixa, algum truque antigo
+  vive sendo esquecido (só 40% das avaliações ficam em 100%); com o adestrador, quase nunca (E7).
 * **"Convergência em poucas rodadas" (pitch):** cada truque novo foi dominado em cerca de 20 a 30
   episódios (medianas de liberação das fases: 20, 49, 81 e 110). Os 5 truques ficaram corretos em todos
   os 15 casos de teste por volta do episódio 130.
@@ -120,13 +147,15 @@ aprendizado nos **15 pares (comando, postura)**, 5 vezes cada. Detalhes em [`doc
 * **Caminhos mais longos que o ótimo:** o agente às vezes "fixa" o primeiro caminho que deu biscoito.
   A **inicialização otimista** (Q₀ = 1) elevou os caminhos ótimos de 86% para 95% (E6).
 * **Memória que enfraquece:** só multiplicar os pesos não muda o comportamento. O efeito aparece com o
-  limiar de lembrança, mas de forma abrupta, não gradual (E3).
+  limiar de lembrança, mas de forma abrupta, não gradual (E3). O Adestrador IA é quem melhor lida com
+  isso, porque volta ao truque que está piorando (E7).
 * **Fases:** o currículo deixa o aprendizado total mais lento (130 × 80 episódios). O ganho é didático,
   não de eficiência (E5).
 
 Os demais gráficos estão em `assets/`: `e2_sensibilidade.png`, `e3_memoria.png`, `e4_exploracao.png`,
-`e5_curriculo.png` e `e6_otimista.png`.
+`e5_curriculo.png`, `e6_otimista.png` e `e7_adestrador.png`.
 
+> 📸 `[Inserir aqui uma captura de tela da interface rodando: aba "Treinar você mesmo"]`
 
 ## Referências
 
@@ -142,4 +171,7 @@ Os demais gráficos estão em `assets/`: `e2_sensibilidade.png`, `e3_memoria.png
 5. AUER, P.; CESA-BIANCHI, N.; FISCHER, P. Finite-time Analysis of the Multiarmed Bandit Problem.
    *Machine Learning*, v. 47, p. 235–256, 2002. <https://doi.org/10.1023/A:1013689704352> (UCB1)
 6. Material das aulas da disciplina IMD3001 (Aulas 01, 02 e 04 a 13) e "Orientação dos Projetos".
-7. Documentação do Streamlit: <https://docs.streamlit.io/>
+7. MATIISEN, T.; OLIVER, A.; COHEN, T.; SCHULMAN, J. Teacher–Student Curriculum Learning. *IEEE
+   Transactions on Neural Networks and Learning Systems*, 2020. <https://doi.org/10.1109/TNNLS.2019.2934906>
+   (base do Adestrador IA)
+8. Documentação do Streamlit: <https://docs.streamlit.io/>

@@ -10,6 +10,7 @@ from dataclasses import replace
 
 import numpy as np
 
+from .adestrador import AdestradorAgent
 from .agents import make_agent
 from .config import Config
 from .curriculum import Curriculum
@@ -24,6 +25,7 @@ def build(cfg: Config | None = None, algorithm: str = "Q-learning", exploration:
     root = np.random.default_rng(cfg.seed)
     # Geradores independentes: mudar o ambiente não altera a sequência do agente e vice-versa.
     env_rng, agent_rng, trainer_rng = (np.random.default_rng(s) for s in root.integers(0, 2**32, 3))
+    adestrador_rng = np.random.default_rng(root.integers(0, 2**32))
     env = DogEnvironment(cfg.reward_treat, cfg.penalty_wrong, cfg.max_steps, cfg.distraction_prob, env_rng)
     explorer = make_explorer(exploration, epsilon=cfg.epsilon, ucb_c=cfg.ucb_c, tau=cfg.softmax_tau,
                              epsilon_decay=epsilon_decay)
@@ -32,6 +34,9 @@ def build(cfg: Config | None = None, algorithm: str = "Q-learning", exploration:
                        q_init=cfg.q_init)
     curriculum = (Curriculum(mastery_threshold=cfg.mastery_threshold, mastery_window=cfg.mastery_window,
                              review_prob=cfg.review_prob) if cfg.use_curriculum else None)
-    trainer = Trainer(env, agent, curriculum, cfg.decay_rate, trainer_rng)
+    adestrador = AdestradorAgent(cfg.trainer_strategy, cfg.trainer_c, cfg.trainer_epsilon, cfg.trainer_alpha,
+                                 adestrador_rng)
+    trainer = Trainer(env, agent, curriculum, cfg.decay_rate, trainer_rng,
+                      adestrador=adestrador, trainer_mode=cfg.trainer_mode)
     trainer.config = cfg
     return trainer

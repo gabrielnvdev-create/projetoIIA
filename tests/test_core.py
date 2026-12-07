@@ -179,3 +179,50 @@ def test_render_svg():
         rows = sprite(pose)
         assert len(rows) == 16 and all(len(r) == 16 for r in rows)
     assert svg("sentado", "biscoito").startswith("<svg")
+
+
+def test_training_time_is_measured_per_episode():
+    t = build(seed=1)
+    t.run_episode()   # a interface usa run_episode diretamente
+    assert t.train_seconds > 0
+
+
+# ------------------------------------------------------------ adestrador
+from tamagotchi_rl.adestrador import AdestradorAgent  # noqa: E402
+
+
+def test_adestrador_tries_every_command_first():
+    ad = AdestradorAgent(rng=np.random.default_rng(0))
+    seen = set()
+    for _ in range(len(COMMANDS)):
+        d = ad.choose(COMMANDS)
+        assert d.mode == "novo"
+        seen.add(d.command)
+        ad.observe(d.command, success=False, steps=5)
+    assert seen == set(COMMANDS)
+    assert ad.choose(COMMANDS).mode != "novo"
+
+
+def test_adestrador_progress_sign():
+    ad = AdestradorAgent(rng=np.random.default_rng(0))
+    ad.observe("senta", False, 5)
+    for _ in range(3):
+        ad.observe("senta", True, 1)        # melhorando
+    assert ad.progresso["senta"] > 0
+    for _ in range(5):
+        ad.observe("senta", False, 5)       # piorando (esquecendo)
+    assert ad.progresso["senta"] < 0
+
+
+def test_adestrador_only_chooses_available():
+    ad = AdestradorAgent(rng=np.random.default_rng(0))
+    for _ in range(20):
+        assert ad.choose(("nome", "senta")).command in ("nome", "senta")
+        ad.observe("nome", True, 1)
+
+
+def test_ia_trainer_teaches_all_tricks():
+    t = build(seed=7, trainer_mode="ia")
+    t.train(400)
+    assert evaluate(t.agent, max_steps=t.env.max_steps).success_rate == 1.0
+    assert all(r.trainer is not None for r in t.history)
