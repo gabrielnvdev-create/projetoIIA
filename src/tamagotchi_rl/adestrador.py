@@ -69,8 +69,9 @@ class TrainerDecision:
     """Por que o adestrador escolheu esse comando (para a interface explicar)."""
 
     command: str
-    mode: str      # "novo" (nunca treinado), "progresso", "explorou"
-    scores: dict   # comando -> valor usado na escolha
+    mode: str        # "novo" (nunca treinado), "progresso", "explorou"
+    scores: dict     # comando -> valor usado na escolha
+    reason: str = "" # o motivo em português, para a interface ("a nota está caindo...")
 
 
 class AdestradorAgent:
@@ -127,31 +128,59 @@ class AdestradorAgent:
             out[cmd] = value
         return out
 
+    def explain(self, command: str, mode: str, scores: dict) -> str:
+        """Traduz a escolha em uma frase.
+
+        Compara o truque escolhido com o segundo colocado e diz qual parte da conta
+        fez a diferença: o progresso (nota mudando) ou o bônus de revisão.
+        """
+        if mode == "novo":
+            return "é um truque novo, que ele ainda não tinha treinado"
+        if mode == "explorou":
+            return "sorteou um truque para conferir (exploração)"
+        others = [c for c in scores if c != command]
+        if not others:
+            return "é o único truque que ele já decidiu ensinar"
+        second = max(others, key=lambda c: scores[c])
+        prog = self.progresso[command]
+        d_prog = abs(prog) - abs(self.progresso[second])
+        d_bonus = (scores[command] - abs(prog)) - (scores[second] - abs(self.progresso[second]))
+        if d_prog > d_bonus:
+            return ("a nota está subindo: o cachorro está aprendendo" if prog > 0
+                    else "a nota está caindo: o cachorro está esquecendo")
+        if self.nota[command] < self.mastery_threshold:
+            limite = f"{self.mastery_threshold:g}".replace(".", ",")
+            return f"a nota ainda está abaixo de {limite} e ele treinou pouco esse truque nas últimas sessões"
+        return "foi o menos treinado nas últimas sessões (revisão)"
+
     def suggest(self, available) -> TrainerDecision:
         """Mesma regra de choose(), mas sem sortear nem mudar nada (usada só para mostrar na tela)."""
         available = list(available)
         sc = self.scores(available)
         untried = [c for c in available if self.N[c] == 0]
         if untried:
-            return TrainerDecision(untried[0], "novo", sc)
-        return TrainerDecision(max(available, key=lambda c: sc[c]), "progresso", sc)
+            cmd, mode = untried[0], "novo"
+        else:
+            cmd, mode = max(available, key=lambda c: sc[c]), "progresso"
+        return TrainerDecision(cmd, mode, sc, self.explain(cmd, mode, sc))
 
     def choose(self, available) -> TrainerDecision:
         available = list(available)
         untried = [c for c in available if self.N[c] == 0]
         if untried:
             cmd = untried[self.rng.integers(len(untried))]
-            self.last = TrainerDecision(cmd, "novo", self.scores(available))
+            sc = self.scores(available)
+            self.last = TrainerDecision(cmd, "novo", sc, self.explain(cmd, "novo", sc))
             return self.last
         sc = self.scores(available)
         if self.strategy == "epsilon" and self.rng.random() < self.epsilon:
             cmd = available[self.rng.integers(len(available))]
-            self.last = TrainerDecision(cmd, "explorou", sc)
+            self.last = TrainerDecision(cmd, "explorou", sc, self.explain(cmd, "explorou", sc))
             return self.last
         best = max(sc.values())
         ties = [c for c in available if sc[c] == best]
         cmd = ties[self.rng.integers(len(ties))]
-        self.last = TrainerDecision(cmd, "progresso", sc)
+        self.last = TrainerDecision(cmd, "progresso", sc, self.explain(cmd, "progresso", sc))
         return self.last
 
     # ---------------------------------------------------------- aprendizado

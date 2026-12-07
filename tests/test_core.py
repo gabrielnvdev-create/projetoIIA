@@ -270,3 +270,37 @@ def test_stale_trick_gets_review_bonus():
             ad.observe(c, True, 1)
     assert ad.scores(COMMANDS)["nome"] > before
     assert ad.suggest(COMMANDS).command == "nome"
+
+
+def test_adestrador_explains_its_choice():
+    ad = AdestradorAgent(rng=np.random.default_rng(0), gradual=False)
+    d = ad.choose(COMMANDS)
+    assert d.mode == "novo" and "novo" in d.reason
+    sem_bonus = AdestradorAgent(c=0.0, rng=np.random.default_rng(0), gradual=False)
+    sem_bonus.observe("senta", True, 1)
+    for _ in range(4):
+        sem_bonus.observe("senta", False, 5)        # nota caindo
+    sc = sem_bonus.scores(["senta", "nome"])
+    assert "caindo" in sem_bonus.explain("senta", "progresso", sc)
+    assert "único" in sem_bonus.explain("senta", "progresso", {"senta": 0.1})
+    so_bonus = AdestradorAgent(rng=np.random.default_rng(0), gradual=False)
+    so_bonus.observe("rola", False, 5)                 # truque novo, nota baixa, pouco treinado
+    for _ in range(6):
+        so_bonus.observe("senta", True, 1)
+    sc = so_bonus.scores(["rola", "senta"])
+    assert "abaixo de 0,8" in so_bonus.explain("rola", "progresso", sc)
+    t = build(seed=2, trainer_mode="ia")
+    t.train(50)
+    assert all(r.trainer.reason for r in t.history)
+
+
+def test_manual_session_is_marked_and_can_be_cancelled():
+    t = build(seed=0)
+    t.manual_start("senta", "em_pe")
+    t.manual_try()
+    r = t.manual_feedback(True)
+    assert r is not None and r.source == "manual"
+    t.manual_start("rola", "em_pe")
+    t.manual_try()
+    t.run_episode()                         # treino automático abandona a sessão manual
+    assert not t.manual_active and t.history[-1].source == "auto"

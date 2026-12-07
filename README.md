@@ -66,22 +66,25 @@ streamlit run src/app.py
 # Reproduzir todos os experimentos e gráficos (≈ 30 s; gera results/*.csv e assets/*.png)
 python src/run_experiments.py
 
-# Testes automatizados (29 testes)
+# Testes automatizados (31 testes)
 python -m pytest
 ```
 
+**A tela:** uma página só, com os dois agentes lado a lado. À esquerda, o **🎓 Adestrador IA** (o que ensina):
+qual truque escolheu, por quê e a nota que dá a cada truque. À direita, o **🐶 Cachorro** (o que aprende):
+o que fez, por quê e o que está na memória dele (tabela Q). Embaixo, os botões, três números (acerto na
+prova, truques ensinados, episódios) e um log com o que cada um fez. Configurações, gráficos, tabela Q
+completa, métricas e glossário ficam em **Detalhes técnicos**, no fim da página.
+
 **Roteiro sugerido para a demonstração ao vivo:**
-1. Aba **🍪 Treinar você mesmo**: dê o comando "senta", peça "Cachorro, tente!" e dê ou negue o biscoito.
-   O painel ao lado mostra a tabela Q do estado e a atualização numérica do Q-learning.
-2. Aba **⚡ Treino automático (Adestrador IA)**: rode 300 episódios. Agora o Adestrador IA faz tudo
-   sozinho: escolhe o truque, dá o biscoito e libera truques novos. A cada quadro aparece o motivo da
-   escolha; a curva mostra o caos virar convergência.
-3. Aba **🧠 Mente do cachorro**: veja a tabela Q colorida e compare o caminho aprendido com o ótimo da BFS.
-4. Aba **🎓 Mente do adestrador**: veja a nota de cada truque ao longo do tempo e por que ele treinaria
-   cada um agora (progresso + bônus de revisão).
-5. Aba **📊 Métricas**: clique em "Passar um tempo sem treinar" para mostrar a memória enfraquecendo.
-6. Na barra lateral, troque o algoritmo do cachorro, α, γ, ε ou o adestrador (IA, regra fixa ou
-   aleatório), clique em **Aplicar e reiniciar** e repita.
+1. Com **🎓 Adestrador IA treina** selecionado, clique em **▶️ Treinar** (100 episódios por clique). O adestrador faz
+   tudo sozinho: escolhe o truque, dá o biscoito e libera truques novos. Acompanhe os dois cartões e o log.
+2. Clique em **⏳ Passar um tempo** (simula 150 episódios sem treino): o acerto na prova cai. Treine de
+   novo e veja o adestrador dar o motivo "a nota está caindo" e revisar até o cachorro voltar a 100%.
+3. Troque para **🙋 Você treina**: escolha um comando, veja o cachorro tentar e decida se ele ganha o
+   biscoito. O cartão do cachorro mostra o valor da tabela Q subindo a cada biscoito.
+4. Em **Detalhes técnicos**: a tabela Q colorida, o caminho aprendido comparado com o da BFS, os gráficos e,
+   em Configurações, a troca do algoritmo, de α, γ, ε ou do adestrador (IA, regra fixa ou sorteio).
 
 ## Estrutura de arquivos
 

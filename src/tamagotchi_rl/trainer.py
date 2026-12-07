@@ -46,6 +46,7 @@ class EpisodeResult:
     optimal_steps: int = 0
     unlocked: str | None = None                   # truque liberado neste episódio (currículo)
     trainer: TrainerDecision | None = None        # por que o adestrador IA escolheu o comando
+    source: str = "auto"                          # "auto" (treino automático) ou "manual" (você treinou)
 
 
 class Trainer:
@@ -132,6 +133,7 @@ class Trainer:
     # ------------------------------------------------------------ modo automático
     def run_episode(self, command: str | None = None, posture: str | None = None) -> EpisodeResult:
         t0 = time.perf_counter()
+        self._manual = None  # uma sessão manual pela metade é abandonada
         command = command or self._pick_command()
         s = self.env.reset(command, posture)
         res = EpisodeResult(len(self.history) + 1, command, self.env.posture,
@@ -170,13 +172,18 @@ class Trainer:
             "s": s,
             "decision": self.agent.decide(s),
             "result": EpisodeResult(len(self.history) + 1, command, self.env.posture,
-                                    optimal_steps=optimal_steps(command, self.env.posture)),
+                                    optimal_steps=optimal_steps(command, self.env.posture), source="manual"),
             "last_step": None,
         }
 
     @property
     def manual_active(self) -> bool:
         return self._manual is not None
+
+    def manual_cancel(self) -> None:
+        """Abandona uma sessão manual pela metade (ex.: o usuário voltou ao treino automático).
+        Nada é registrado: o que o cachorro já aprendeu nas tentativas feitas continua na tabela Q."""
+        self._manual = None
 
     def manual_try(self) -> dict:
         """O cachorro tenta uma ação (ainda sem recompensa). Devolve o que ele fez."""
