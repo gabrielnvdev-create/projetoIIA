@@ -28,7 +28,7 @@ erro e recompensa, com o aprendizado visível em tempo real.
 | | Descrição |
 |---|---|
 | **P** – Medida de desempenho | Biscoitos recebidos; acertar o truque pedido com o menor número de ações. Na avaliação: taxa de acerto no teste, fração de caminhos ótimos e passos até o biscoito. |
-| **E** – Ambiente | Mundo do cachorro: 5 comandos (nome, senta, deita, rola, pata) × 3 posturas (em pé, sentado, deitado). Regras físicas: rolar só deitado; dar a pata só sentado. O treinador (humano no modo manual, regra automática no outro) decide o biscoito. |
+| **E** – Ambiente | Mundo do cachorro: 5 comandos (nome, senta, deita, rola, pata) × 3 posturas (em pé, sentado, deitado). Regras físicas: rolar só deitado; dar a pata só sentado. Quem decide o biscoito é o adestrador: o humano no modo manual, o Adestrador IA no automático. |
 | **A** – Atuadores | Ficar parado, sentar, deitar, rolar, dar a pata (as ações citadas no pitch). |
 | **S** – Sensores | O comando ouvido, a própria postura e o sinal de recompensa (biscoito ou não). |
 
@@ -37,8 +37,8 @@ erro e recompensa, com o aprendizado visível em tempo real.
 | | Descrição |
 |---|---|
 | **P** – Medida de desempenho | O cachorro dominar e manter todos os truques liberados: acerto no teste, episódios até 100% e retenção ao longo do tempo. |
-| **E** – Ambiente | O cachorro (outro agente, que muda enquanto aprende) e o conjunto de truques liberados pelas fases. |
-| **A** – Atuadores | Escolher o comando de cada sessão; dar ou negar o biscoito conforme o comando. |
+| **E** – Ambiente | O cachorro (outro agente, que muda enquanto aprende e esquece) e a lista de truques a ensinar, em ordem. |
+| **A** – Atuadores | Escolher o comando de cada sessão; dar ou negar o biscoito conforme o comando; decidir quando ensinar um truque novo. |
 | **S** – Sensores | O resultado de cada sessão: ganhou o biscoito? em quantas tentativas? Ele não vê a tabela Q do cachorro. |
 
 ### Propriedades do ambiente de tarefa (Aula 02)
@@ -94,8 +94,8 @@ flowchart LR
     T --> E[environment.py<br/>AMBIENTE]
     T --> A[agents.py<br/>AGENTE 1: cachorro Q-learning / SARSA / aleatório]
     A --> X[exploration.py<br/>ε-greedy / UCB1 / softmax]
-    T --> D[adestrador.py<br/>AGENTE 2: escolhe o comando]
-    T --> C[curriculum.py<br/>fases]
+    T --> D[adestrador.py<br/>AGENTE 2: escolhe o comando e libera truques]
+    T --> C[curriculum.py<br/>regra fixa: só para comparação]
     M[metrics.py] --> O[oracle.py<br/>BFS: caminho ótimo]
     UI --> M
     UI --> R[render.py<br/>pixel art]
@@ -110,19 +110,42 @@ flowchart LR
 
 ### 3.3 O Adestrador IA (segundo agente)
 
+Analogia: o cachorro é o aluno, que aprende a responder; o adestrador é o professor, que olha as notas e
+decide qual matéria revisar e quando passar para a próxima.
+
 O cachorro aprende *qual ação* fazer; o adestrador aprende *qual comando treinar*. Escolher entre 5
 comandos sem saber de antemão qual rende mais é um **problema de bandido multibraço**, o mesmo dilema
 explorar × aproveitar da seleção do MCTS (Aula 09). A recompensa do adestrador não é o biscoito, e sim o
 **progresso de aprendizado** do cachorro, como no Teacher-Student Curriculum Learning (Matiisen et al., 2020).
 
 Para cada comando c, o adestrador mantém:
-* **nota[c]:** média móvel do desempenho observado (1/tentativas se ganhou o biscoito; 0 se não ganhou);
-* **progresso[c]:** média móvel da variação da nota (positiva = melhorando; negativa = esquecendo).
+* **nota[c]:** média móvel (taxa 0,3) do desempenho observado em cada sessão:
+  passos mínimos ÷ passos usados se ganhou o biscoito, 0 se não ganhou. Ex.: "rola" começando em pé
+  exige 2 ações; acertar em 2 vale 1,0, em 4 vale 0,5. O adestrador conhece o número mínimo de passos de
+  cada truque (como um adestrador humano sabe que rolar começa deitado), mas não o que o cachorro sabe;
+* **progresso[c]:** média móvel da variação da nota (positivo = melhorando; negativo = esquecendo);
+* **recentes[c]:** contagem de sessões "que se apaga": a cada sessão, todas são multiplicadas por 0,97.
 
-Escolha por **UCB1**: valor(c) = |progresso[c]| + c·√(ln N / N[c]). O valor absoluto faz o adestrador
-voltar tanto a um truque em aprendizado quanto a um que está sendo esquecido. A opção ε-greedy também
-existe. As fases do pitch continuam valendo: elas decidem quais truques estão liberados, e o adestrador
-escolhe entre eles.
+**Qual truque treinar** (UCB com desconto): valor(c) = |progresso[c]| + c·√(ln Σrecentes / recentes[c]),
+com c = 0,3. O valor absoluto faz o adestrador voltar tanto a um truque em aprendizado quanto a um que está
+sendo esquecido. O segundo termo é o **bônus de revisão**: como a contagem se apaga, um truque que ficou
+muito tempo sem treino volta a parecer "pouco treinado" e é revisado antes de ser esquecido. Essa é a ideia
+do *discounted UCB* (Garivier & Moulines, 2011), feito para bandidos cujas recompensas mudam com o tempo,
+como a memória do cachorro. A opção ε-greedy também existe.
+
+**Quando ensinar um truque novo** (progressão por fases do pitch): o adestrador libera o próximo truque
+quando a nota do mais novo chega a 0,8, depois de pelo menos 5 sessões dele. Quem decide é o próprio
+adestrador, a partir do que observou. A regra fixa (`curriculum.py`: 80% de acerto em 20 tentativas)
+fica só como modo de comparação.
+
+**Duas correções feitas na revisão final** (e por quê):
+1. *Nota justa.* A primeira versão usava 1/tentativas. Um cachorro perfeito tirava 1,0 em "rola" se
+   começasse deitado e 0,5 se começasse em pé: o adestrador confundia o sorteio da postura com
+   "progresso". Normalizar pelos passos mínimos tirou esse ruído.
+2. *Revisão.* Com a nota justa, um truque dominado tem progresso ≈ 0 e quase nunca era revisado
+   (UCB1 clássico). Nas 10 sementes de validação, o cachorro esqueceu algum truque em 3 delas.
+   A contagem que se apaga resolveu: 0 de 10. Valores de 0,95 a 0,99 deram o mesmo resultado
+   (0,97 foi o mais rápido para ensinar), então a escolha não é frágil.
 
 ## 4. Conexão com o conteúdo da disciplina
 
@@ -158,7 +181,7 @@ escolhe entre eles.
 | Fases | Pitch (ideia) / suposição (regra) | Libera o próximo truque com ≥ 80% de acerto em 20 tentativas; 30% de revisão | O pitch diz "progressão por fases" e cita a ordem nome → senta → rola → novos truques. |
 | Máx. de tentativas | **Suposição** | 5 por comando | Mantém os episódios curtos para a demonstração. |
 | Q₀ | **Suposição** | 0 (padrão); 1 opcional | 0 reproduz o "caos inicial" do pitch; 1 é a melhoria avaliada no E6. |
-| Segundo agente (adestrador) | **Decisão do grupo, após o pitch** | Adestrador IA por progresso de aprendizado, com UCB1 (c = 0,3); médias móveis com taxa 0,3 | O grupo pediu que o adestrador também fosse um agente de IA. O cachorro continua o aprendiz, como no pitch. Os valores numéricos são suposição. |
+| Segundo agente (adestrador) | **Decisão do grupo, após o pitch** | Adestrador IA por progresso de aprendizado, com UCB com desconto (c = 0,3; desconto 0,97); médias móveis com taxa 0,3; libera truque novo com nota ≥ 0,8 após 5 sessões | O grupo pediu que o adestrador também fosse um agente de IA. O cachorro continua o aprendiz, como no pitch. O desconto foi escolhido nas sementes de validação; os demais valores são suposição. |
 
 ## 6. Experimentos: métricas, teste e validação
 
@@ -237,17 +260,20 @@ as ações sejam testadas repetidamente em todos os estados, e com ε = 0,1 algu
 (600 episódios, fases e esquecimento ligados, 30 sementes de teste). Os experimentos E1 a E6 usam a regra
 fixa, para isolar o efeito do algoritmo do cachorro.
 
-| Adestrador | Episódios até 100% (mediana) | Último truque liberado (mediana) | Avaliações em 100% (episódios 200–600) | Acerto médio (200–600) |
+| Adestrador | Episódios até 100% (mediana) | Último truque liberado (mediana) | Avaliações em 100% (episódios 200–600) | Sementes em que algum truque foi esquecido |
 |---|---|---|---|---|
-| **Adestrador IA (UCB1)** | **100** | 84,5 | **99,8%** | 100,0% |
-| Regra fixa (fases) | 130 | 110 | 39,8% | 98,2% |
-| Comando aleatório | 260 | 198,5 | 87,6% | 99,1% |
+| **Adestrador IA** | **85** | **53,5** | **100%** | **0 de 30** |
+| Regra fixa (fases) | 130 | 110 | 39,8% | 30 de 30 |
+| Comando aleatório | 260 | 198,5 | 87,6% | 27 de 30 |
+| *Ablação: Adestrador IA sem revisão (UCB1 clássico)* | 80 | 50,5 | 99,8% | 2 de 30 |
 
 * O Adestrador IA libera os truques mais cedo porque insiste no truque novo enquanto o cachorro progride
-  nele.
-* Ele praticamente elimina o esquecimento: quando um truque antigo começa a piorar, o progresso vira
-  negativo, o valor absoluto cresce e o adestrador volta a ele. A regra fixa revisa às cegas (30% das
+  nele, e libera o próximo assim que a nota passa de 0,8 (a regra fixa espera 20 tentativas).
+* Ele elimina o esquecimento nas 30 sementes de teste: revisa os truques que ficaram tempo sem treino
+  (bônus de revisão) e volta aos que pioram (progresso negativo). A regra fixa revisa às cegas (30% das
   vezes, sorteando o truque antigo) e vive deixando algum truque cair abaixo do limiar de lembrança.
+* A ablação mostra o papel da revisão: sem ela, a média quase não muda, mas em 2 das 30 sementes de teste
+  o cachorro esqueceu um truque (pior caso: só 95% das avaliações em 100%).
 * O acaso retém bem os truques (revisa todos por igual), mas é o mais lento para ensinar truques novos.
 
 ## 7. Limitações e dificuldades
@@ -268,9 +294,12 @@ Dificuldades técnicas encontradas na implementação:
    pouca exploração.
 
 ### Limitações da arquitetura escolhida
-* **O adestrador só escolhe o comando:** a regra do biscoito é fixa (premia a ação pedida), e ele não
-  escolhe a postura inicial nem molda a recompensa. Além disso, seus parâmetros (c = 0,3, taxa 0,3) não
-  foram ajustados em sementes de validação.
+* **O adestrador não molda a recompensa:** a regra do biscoito é fixa (premia a ação pedida), e ele não
+  escolhe a postura inicial. Só o desconto da contagem foi ajustado em sementes de validação; c = 0,3, a
+  taxa 0,3, o limiar 0,8 e as 5 sessões mínimas são suposições.
+* **O adestrador conhece o número mínimo de passos de cada truque** (para dar a nota justa). É
+  conhecimento do ambiente, não do cachorro, mas é uma informação a mais que um adestrador ingênuo
+  não teria.
 * **Q-learning tabular não generaliza:** cada (comando, postura) é aprendido separadamente. Com muitos
   comandos ou estados contínuos, a tabela explode. Seriam necessários aproximadores (ex.: redes neurais,
   DQN).
@@ -293,6 +322,6 @@ Dificuldades técnicas encontradas na implementação:
 5. **Modo comparação lado a lado:** dois cachorros (ex.: Q-learning × SARSA ou ε alto × baixo) treinando
    ao mesmo tempo na tela.
 6. **Adestrador mais completo:** escolher também a postura inicial (para treinar as sequências mais
-   difíceis) e ajustar seus parâmetros em sementes de validação.
+   difíceis) e ajustar os demais parâmetros em sementes de validação.
 7. **Recompensa moldada** (ex.: meio biscoito por passos intermediários), para discutir *reward shaping*
    e os riscos de recompensas mal definidas (Aula 02).

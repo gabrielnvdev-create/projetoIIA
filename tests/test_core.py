@@ -226,3 +226,47 @@ def test_ia_trainer_teaches_all_tricks():
     t.train(400)
     assert evaluate(t.agent, max_steps=t.env.max_steps).success_rate == 1.0
     assert all(r.trainer is not None for r in t.history)
+
+
+def test_session_score_is_fair_for_every_posture():
+    """Um cachorro perfeito tira 1.0 em qualquer postura inicial (a nota não depende do sorteio)."""
+    from tamagotchi_rl.oracle import optimal_steps
+    for c in COMMANDS:
+        for p in ("em_pe", "sentado", "deitado"):
+            best = optimal_steps(c, p)
+            assert AdestradorAgent.session_score(True, best, best) == 1.0
+            assert AdestradorAgent.session_score(True, best + 2, best) < 1.0
+    assert AdestradorAgent.session_score(False, 5, 1) == 0.0
+
+
+def test_ia_adestrador_decides_when_to_unlock():
+    """No modo IA quem libera truque novo é o adestrador, não a regra fixa das fases."""
+    t = build(seed=3, trainer_mode="ia")
+    assert t.available_commands() == ("nome",)
+    t.train(300)
+    assert [c for c, _ in t.unlock_log] == list(COMMANDS)
+    assert t.unlock_log is t.adestrador.unlock_log
+    assert t.curriculum.unlocked == 1          # a regra fixa ficou parada
+
+
+def test_adestrador_suggest_has_no_side_effects():
+    ad = AdestradorAgent(rng=np.random.default_rng(0))
+    for c in COMMANDS:
+        ad.observe(c, True, 1)
+    state = (dict(ad.N), dict(ad.nota), ad.rng.bit_generator.state)
+    ad.suggest(COMMANDS)
+    assert state == (dict(ad.N), dict(ad.nota), ad.rng.bit_generator.state)
+
+
+def test_stale_trick_gets_review_bonus():
+    """Truque sem treino há muito tempo ganha bônus de revisão (contagem que se apaga)."""
+    ad = AdestradorAgent(rng=np.random.default_rng(0), gradual=False)
+    for _ in range(10):
+        for c in COMMANDS:
+            ad.observe(c, True, 1)
+    before = ad.scores(COMMANDS)["nome"]
+    for _ in range(40):
+        for c in COMMANDS[1:]:
+            ad.observe(c, True, 1)
+    assert ad.scores(COMMANDS)["nome"] > before
+    assert ad.suggest(COMMANDS).command == "nome"

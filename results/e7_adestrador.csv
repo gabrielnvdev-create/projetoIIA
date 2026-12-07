@@ -1,91 +1,121 @@
-adestrador,seed,ep_ate_100pct,ep_ultimo_truque,acerto_medio_ep200_600,aval_em_100pct_ep200_600,acerto_final
-Adestrador IA (UCB1),100,90.0,80,1.0,1.0,1.0
-Adestrador IA (UCB1),101,100.0,82,1.0,1.0,1.0
-Adestrador IA (UCB1),102,120.0,109,1.0,1.0,1.0
-Adestrador IA (UCB1),103,100.0,86,1.0,1.0,1.0
-Adestrador IA (UCB1),104,130.0,102,1.0,1.0,1.0
-Adestrador IA (UCB1),105,100.0,87,1.0,1.0,1.0
-Adestrador IA (UCB1),106,100.0,90,1.0,1.0,1.0
-Adestrador IA (UCB1),107,100.0,87,1.0,1.0,1.0
-Adestrador IA (UCB1),108,100.0,86,1.0,1.0,1.0
-Adestrador IA (UCB1),109,100.0,90,1.0,1.0,1.0
-Adestrador IA (UCB1),110,100.0,84,1.0,1.0,1.0
-Adestrador IA (UCB1),111,100.0,83,0.9996666666666666,0.975,1.0
-Adestrador IA (UCB1),112,100.0,86,1.0,1.0,1.0
-Adestrador IA (UCB1),113,110.0,97,1.0,1.0,1.0
-Adestrador IA (UCB1),114,100.0,82,1.0,1.0,1.0
-Adestrador IA (UCB1),115,100.0,91,1.0,1.0,1.0
-Adestrador IA (UCB1),116,90.0,82,1.0,1.0,1.0
-Adestrador IA (UCB1),117,100.0,84,1.0,1.0,1.0
-Adestrador IA (UCB1),118,90.0,80,1.0,1.0,1.0
-Adestrador IA (UCB1),119,90.0,83,1.0,1.0,1.0
-Adestrador IA (UCB1),120,100.0,94,1.0,1.0,1.0
-Adestrador IA (UCB1),121,100.0,84,0.999,0.975,1.0
-Adestrador IA (UCB1),122,100.0,80,1.0,1.0,1.0
-Adestrador IA (UCB1),123,100.0,87,1.0,1.0,1.0
-Adestrador IA (UCB1),124,100.0,83,1.0,1.0,1.0
-Adestrador IA (UCB1),125,120.0,84,1.0,1.0,1.0
-Adestrador IA (UCB1),126,100.0,80,1.0,1.0,1.0
-Adestrador IA (UCB1),127,100.0,88,1.0,1.0,1.0
-Adestrador IA (UCB1),128,100.0,84,1.0,1.0,1.0
-Adestrador IA (UCB1),129,100.0,85,1.0,1.0,1.0
-Regra fixa (fases),100,110.0,101,0.982,0.225,1.0
-Regra fixa (fases),101,120.0,93,0.9740000000000002,0.075,0.9866666666666667
-Regra fixa (fases),102,120.0,106,0.9873333333333333,0.625,0.9866666666666667
-Regra fixa (fases),103,120.0,93,0.9646666666666667,0.375,0.9466666666666667
-Regra fixa (fases),104,130.0,118,0.983,0.55,0.9733333333333334
-Regra fixa (fases),105,140.0,120,0.9816666666666667,0.35,0.9733333333333334
-Regra fixa (fases),106,110.0,100,0.9776666666666667,0.275,0.96
-Regra fixa (fases),107,120.0,108,0.994,0.675,0.9866666666666667
-Regra fixa (fases),108,120.0,101,0.9833333333333334,0.125,0.9866666666666667
-Regra fixa (fases),109,130.0,120,0.9926666666666666,0.7,1.0
-Regra fixa (fases),110,140.0,111,0.9869999999999999,0.525,1.0
-Regra fixa (fases),111,130.0,115,0.9806666666666667,0.15,0.9866666666666667
-Regra fixa (fases),112,120.0,97,0.9906666666666666,0.575,0.9866666666666667
-Regra fixa (fases),113,130.0,110,0.9693333333333334,0.225,0.9466666666666667
-Regra fixa (fases),114,130.0,114,0.9873333333333333,0.375,0.9866666666666667
-Regra fixa (fases),115,130.0,118,0.969,0.475,0.9866666666666667
-Regra fixa (fases),116,130.0,116,0.9856666666666667,0.35,0.9866666666666667
-Regra fixa (fases),117,130.0,110,0.9836666666666666,0.35,0.9866666666666667
-Regra fixa (fases),118,130.0,103,0.9853333333333334,0.275,1.0
-Regra fixa (fases),119,140.0,116,0.9780000000000001,0.275,0.9866666666666667
-Regra fixa (fases),120,130.0,111,0.9883333333333333,0.475,0.9866666666666667
-Regra fixa (fases),121,160.0,124,0.9853333333333334,0.425,1.0
-Regra fixa (fases),122,120.0,105,0.9903333333333334,0.575,0.9866666666666667
-Regra fixa (fases),123,130.0,111,0.9746666666666666,0.125,0.9866666666666667
-Regra fixa (fases),124,110.0,100,0.97,0.3,0.9866666666666667
-Regra fixa (fases),125,130.0,106,0.9883333333333333,0.575,0.9333333333333333
-Regra fixa (fases),126,160.0,124,0.9766666666666666,0.425,0.9866666666666667
-Regra fixa (fases),127,140.0,110,0.9806666666666668,0.55,0.9866666666666667
-Regra fixa (fases),128,130.0,109,0.9760000000000002,0.25,0.9466666666666667
-Regra fixa (fases),129,140.0,116,0.9946666666666667,0.7,0.9866666666666667
-Comando aleatório,100,210.0,173,1.0,1.0,1.0
-Comando aleatório,101,220.0,185,0.9996666666666666,0.975,1.0
-Comando aleatório,102,220.0,179,0.999,0.975,1.0
-Comando aleatório,103,200.0,177,1.0,1.0,1.0
-Comando aleatório,104,230.0,200,0.9953333333333333,0.95,1.0
-Comando aleatório,105,240.0,201,0.999,0.925,1.0
-Comando aleatório,106,240.0,185,0.9983333333333333,0.925,1.0
-Comando aleatório,107,260.0,182,0.9976666666666667,0.875,1.0
-Comando aleatório,108,230.0,184,0.9986666666666666,0.9,1.0
-Comando aleatório,109,280.0,231,0.9796666666666667,0.825,1.0
-Comando aleatório,110,240.0,223,0.9916666666666668,0.925,1.0
-Comando aleatório,111,230.0,177,0.9993333333333332,0.95,1.0
-Comando aleatório,112,300.0,211,0.9763333333333332,0.775,1.0
-Comando aleatório,113,260.0,225,0.9916666666666666,0.875,1.0
-Comando aleatório,114,300.0,220,0.9730000000000001,0.775,1.0
-Comando aleatório,115,310.0,240,0.9693333333333334,0.75,1.0
-Comando aleatório,116,260.0,179,0.9983333333333333,0.875,1.0
-Comando aleatório,117,280.0,237,0.9783333333333333,0.825,1.0
-Comando aleatório,118,320.0,203,0.993,0.725,1.0
-Comando aleatório,119,230.0,179,0.9993333333333332,0.95,1.0
-Comando aleatório,120,290.0,221,0.9856666666666666,0.775,1.0
-Comando aleatório,121,280.0,256,0.9776666666666667,0.825,1.0
-Comando aleatório,122,300.0,217,0.9803333333333333,0.775,1.0
-Comando aleatório,123,220.0,191,0.9996666666666666,0.975,1.0
-Comando aleatório,124,210.0,196,1.0,1.0,1.0
-Comando aleatório,125,270.0,163,0.9933333333333334,0.85,1.0
-Comando aleatório,126,270.0,193,0.9973333333333333,0.85,1.0
-Comando aleatório,127,300.0,232,0.9863333333333333,0.775,1.0
-Comando aleatório,128,310.0,242,0.9753333333333334,0.75,1.0
-Comando aleatório,129,240.0,197,0.9943333333333333,0.925,1.0
+adestrador,seed,ep_ate_100pct,ep_ultimo_truque,acerto_medio_ep200_600,aval_em_100pct_ep200_600,esqueceu_algum_truque_ep200_600,acerto_final
+Adestrador IA,100,60.0,49,1.0,1.0,False,1.0
+Adestrador IA,101,60.0,52,1.0,1.0,False,1.0
+Adestrador IA,102,70.0,56,1.0,1.0,False,1.0
+Adestrador IA,103,170.0,161,1.0,1.0,False,1.0
+Adestrador IA,104,90.0,74,1.0,1.0,False,1.0
+Adestrador IA,105,50.0,42,1.0,1.0,False,1.0
+Adestrador IA,106,50.0,34,1.0,1.0,False,1.0
+Adestrador IA,107,80.0,52,1.0,1.0,False,1.0
+Adestrador IA,108,80.0,63,1.0,1.0,False,1.0
+Adestrador IA,109,140.0,73,1.0,1.0,False,1.0
+Adestrador IA,110,60.0,55,1.0,1.0,False,1.0
+Adestrador IA,111,120.0,62,1.0,1.0,False,1.0
+Adestrador IA,112,110.0,43,1.0,1.0,False,1.0
+Adestrador IA,113,70.0,49,1.0,1.0,False,1.0
+Adestrador IA,114,120.0,93,1.0,1.0,False,1.0
+Adestrador IA,115,120.0,90,1.0,1.0,False,1.0
+Adestrador IA,116,160.0,148,1.0,1.0,False,1.0
+Adestrador IA,117,90.0,79,1.0,1.0,False,1.0
+Adestrador IA,118,50.0,46,1.0,1.0,False,1.0
+Adestrador IA,119,50.0,42,1.0,1.0,False,1.0
+Adestrador IA,120,150.0,67,1.0,1.0,False,1.0
+Adestrador IA,121,100.0,37,1.0,1.0,False,1.0
+Adestrador IA,122,60.0,50,1.0,1.0,False,1.0
+Adestrador IA,123,100.0,61,1.0,1.0,False,1.0
+Adestrador IA,124,110.0,40,1.0,1.0,False,1.0
+Adestrador IA,125,80.0,42,1.0,1.0,False,1.0
+Adestrador IA,126,80.0,47,1.0,1.0,False,1.0
+Adestrador IA,127,130.0,96,1.0,1.0,False,1.0
+Adestrador IA,128,120.0,76,1.0,1.0,False,1.0
+Adestrador IA,129,60.0,34,1.0,1.0,False,1.0
+Regra fixa (fases),100,110.0,101,0.982,0.225,True,1.0
+Regra fixa (fases),101,120.0,93,0.9740000000000002,0.075,True,0.9866666666666667
+Regra fixa (fases),102,120.0,106,0.9873333333333333,0.625,True,0.9866666666666667
+Regra fixa (fases),103,120.0,93,0.9646666666666667,0.375,True,0.9466666666666667
+Regra fixa (fases),104,130.0,118,0.983,0.55,True,0.9733333333333334
+Regra fixa (fases),105,140.0,120,0.9816666666666667,0.35,True,0.9733333333333334
+Regra fixa (fases),106,110.0,100,0.9776666666666667,0.275,True,0.96
+Regra fixa (fases),107,120.0,108,0.994,0.675,True,0.9866666666666667
+Regra fixa (fases),108,120.0,101,0.9833333333333334,0.125,True,0.9866666666666667
+Regra fixa (fases),109,130.0,120,0.9926666666666666,0.7,True,1.0
+Regra fixa (fases),110,140.0,111,0.9869999999999999,0.525,True,1.0
+Regra fixa (fases),111,130.0,115,0.9806666666666667,0.15,True,0.9866666666666667
+Regra fixa (fases),112,120.0,97,0.9906666666666666,0.575,True,0.9866666666666667
+Regra fixa (fases),113,130.0,110,0.9693333333333334,0.225,True,0.9466666666666667
+Regra fixa (fases),114,130.0,114,0.9873333333333333,0.375,True,0.9866666666666667
+Regra fixa (fases),115,130.0,118,0.969,0.475,True,0.9866666666666667
+Regra fixa (fases),116,130.0,116,0.9856666666666667,0.35,True,0.9866666666666667
+Regra fixa (fases),117,130.0,110,0.9836666666666666,0.35,True,0.9866666666666667
+Regra fixa (fases),118,130.0,103,0.9853333333333334,0.275,True,1.0
+Regra fixa (fases),119,140.0,116,0.9780000000000001,0.275,True,0.9866666666666667
+Regra fixa (fases),120,130.0,111,0.9883333333333333,0.475,True,0.9866666666666667
+Regra fixa (fases),121,160.0,124,0.9853333333333334,0.425,True,1.0
+Regra fixa (fases),122,120.0,105,0.9903333333333334,0.575,True,0.9866666666666667
+Regra fixa (fases),123,130.0,111,0.9746666666666666,0.125,True,0.9866666666666667
+Regra fixa (fases),124,110.0,100,0.97,0.3,True,0.9866666666666667
+Regra fixa (fases),125,130.0,106,0.9883333333333333,0.575,True,0.9333333333333333
+Regra fixa (fases),126,160.0,124,0.9766666666666666,0.425,True,0.9866666666666667
+Regra fixa (fases),127,140.0,110,0.9806666666666668,0.55,True,0.9866666666666667
+Regra fixa (fases),128,130.0,109,0.9760000000000002,0.25,True,0.9466666666666667
+Regra fixa (fases),129,140.0,116,0.9946666666666667,0.7,True,0.9866666666666667
+Comando aleatório,100,210.0,173,1.0,1.0,False,1.0
+Comando aleatório,101,220.0,185,0.9996666666666666,0.975,True,1.0
+Comando aleatório,102,220.0,179,0.999,0.975,True,1.0
+Comando aleatório,103,200.0,177,1.0,1.0,False,1.0
+Comando aleatório,104,230.0,200,0.9953333333333333,0.95,True,1.0
+Comando aleatório,105,240.0,201,0.999,0.925,True,1.0
+Comando aleatório,106,240.0,185,0.9983333333333333,0.925,True,1.0
+Comando aleatório,107,260.0,182,0.9976666666666667,0.875,True,1.0
+Comando aleatório,108,230.0,184,0.9986666666666666,0.9,True,1.0
+Comando aleatório,109,280.0,231,0.9796666666666667,0.825,True,1.0
+Comando aleatório,110,240.0,223,0.9916666666666668,0.925,True,1.0
+Comando aleatório,111,230.0,177,0.9993333333333332,0.95,True,1.0
+Comando aleatório,112,300.0,211,0.9763333333333332,0.775,True,1.0
+Comando aleatório,113,260.0,225,0.9916666666666666,0.875,True,1.0
+Comando aleatório,114,300.0,220,0.9730000000000001,0.775,True,1.0
+Comando aleatório,115,310.0,240,0.9693333333333334,0.75,True,1.0
+Comando aleatório,116,260.0,179,0.9983333333333333,0.875,True,1.0
+Comando aleatório,117,280.0,237,0.9783333333333333,0.825,True,1.0
+Comando aleatório,118,320.0,203,0.993,0.725,True,1.0
+Comando aleatório,119,230.0,179,0.9993333333333332,0.95,True,1.0
+Comando aleatório,120,290.0,221,0.9856666666666666,0.775,True,1.0
+Comando aleatório,121,280.0,256,0.9776666666666667,0.825,True,1.0
+Comando aleatório,122,300.0,217,0.9803333333333333,0.775,True,1.0
+Comando aleatório,123,220.0,191,0.9996666666666666,0.975,True,1.0
+Comando aleatório,124,210.0,196,1.0,1.0,False,1.0
+Comando aleatório,125,270.0,163,0.9933333333333334,0.85,True,1.0
+Comando aleatório,126,270.0,193,0.9973333333333333,0.85,True,1.0
+Comando aleatório,127,300.0,232,0.9863333333333333,0.775,True,1.0
+Comando aleatório,128,310.0,242,0.9753333333333334,0.75,True,1.0
+Comando aleatório,129,240.0,197,0.9943333333333333,0.925,True,1.0
+Adestrador IA sem revisão,100,90.0,43,1.0,1.0,False,1.0
+Adestrador IA sem revisão,101,70.0,31,1.0,1.0,False,1.0
+Adestrador IA sem revisão,102,90.0,82,1.0,1.0,False,1.0
+Adestrador IA sem revisão,103,120.0,107,0.9993333333333332,0.975,True,1.0
+Adestrador IA sem revisão,104,50.0,42,1.0,1.0,False,1.0
+Adestrador IA sem revisão,105,60.0,37,1.0,1.0,False,1.0
+Adestrador IA sem revisão,106,70.0,39,1.0,1.0,False,1.0
+Adestrador IA sem revisão,107,70.0,49,1.0,1.0,False,1.0
+Adestrador IA sem revisão,108,80.0,64,1.0,1.0,False,1.0
+Adestrador IA sem revisão,109,80.0,68,1.0,1.0,False,1.0
+Adestrador IA sem revisão,110,60.0,51,1.0,1.0,False,1.0
+Adestrador IA sem revisão,111,60.0,25,1.0,1.0,False,1.0
+Adestrador IA sem revisão,112,60.0,33,1.0,1.0,False,1.0
+Adestrador IA sem revisão,113,80.0,45,1.0,1.0,False,1.0
+Adestrador IA sem revisão,114,90.0,65,1.0,1.0,False,1.0
+Adestrador IA sem revisão,115,110.0,99,1.0,1.0,False,1.0
+Adestrador IA sem revisão,116,110.0,87,1.0,1.0,False,1.0
+Adestrador IA sem revisão,117,90.0,64,1.0,1.0,False,1.0
+Adestrador IA sem revisão,118,70.0,43,1.0,1.0,False,1.0
+Adestrador IA sem revisão,119,80.0,63,1.0,1.0,False,1.0
+Adestrador IA sem revisão,120,50.0,45,1.0,1.0,False,1.0
+Adestrador IA sem revisão,121,80.0,52,1.0,1.0,False,1.0
+Adestrador IA sem revisão,122,150.0,58,1.0,1.0,False,1.0
+Adestrador IA sem revisão,123,80.0,63,1.0,1.0,False,1.0
+Adestrador IA sem revisão,124,50.0,35,1.0,1.0,False,1.0
+Adestrador IA sem revisão,125,80.0,34,1.0,1.0,False,1.0
+Adestrador IA sem revisão,126,100.0,50,1.0,1.0,False,1.0
+Adestrador IA sem revisão,127,70.0,61,1.0,1.0,False,1.0
+Adestrador IA sem revisão,128,90.0,69,1.0,1.0,False,1.0
+Adestrador IA sem revisão,129,80.0,50,0.9993333333333332,0.95,True,0.9866666666666667

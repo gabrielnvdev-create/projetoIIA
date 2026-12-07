@@ -17,6 +17,7 @@ E4  Políticas de exploração: ε-greedy × UCB1 × softmax
 E5  Progressão por fases (currículo) × todos os comandos desde o início
 E6  Melhoria: inicialização otimista da tabela Q
 E7  Segundo agente: Adestrador IA × regra fixa (fases) × comando aleatório
+    (+ ablação: Adestrador IA sem a "contagem que se apaga")
 """
 
 from __future__ import annotations
@@ -80,7 +81,9 @@ def first_full(c: np.ndarray) -> float:
 def plot_curves(groups: dict, title: str, fname: str, note: str = ""):
     x = np.arange(1, EPISODES // EVAL_EVERY + 1) * EVAL_EVERY
     fig, ax = plt.subplots(figsize=(9, 5))
-    for i, (name, arr) in enumerate(groups.items()):
+    # a ablação ("sem revisão") fica só na tabela: na média de 30 sementes ela coincide com o
+    # Adestrador IA; a diferença aparece em quantas sementes o cachorro esquece algum truque
+    for i, (name, arr) in enumerate(list(groups.items())[:len(SERIES)]):
         m, s = arr.mean(0), arr.std(0)
         ax.fill_between(x, np.clip(m - s, 0, 1), np.clip(m + s, 0, 1), color=SERIES[i], alpha=0.15, lw=0)
         ax.plot(x, m, color=SERIES[i], label=name)
@@ -287,9 +290,11 @@ def e7_adestrador():
     """Quem escolhe o comando: o Adestrador IA, a regra fixa das fases ou o acaso.
     600 episódios, com fases e esquecimento ligados (o cenário em que revisar importa)."""
     eps = 600
-    modes = [("Adestrador IA (UCB1)", dict(trainer_mode="ia", trainer_strategy="ucb1")),
+    modes = [("Adestrador IA", dict(trainer_mode="ia", trainer_strategy="ucb1")),
              ("Regra fixa (fases)", dict(trainer_mode="fases")),
-             ("Comando aleatório", dict(trainer_mode="aleatorio"))]
+             ("Comando aleatório", dict(trainer_mode="aleatorio")),
+             # ablação: o mesmo adestrador sem a "contagem que se apaga" (UCB1 clássico)
+             ("Adestrador IA sem revisão", dict(trainer_mode="ia", trainer_strategy="ucb1", trainer_discount=1.0))]
     rows, groups = [], {}
     for name, kw in modes:
         cs = []
@@ -299,9 +304,10 @@ def e7_adestrador():
             first = first_full(c)
             after = c[int(first // EVAL_EVERY):] if not np.isnan(first) else np.array([np.nan])
             rows.append({"adestrador": name, "seed": sd, "ep_ate_100pct": first,
-                         "ep_ultimo_truque": t.curriculum.unlock_log[-1][1] if len(t.curriculum.unlock_log) == 5 else np.nan,
+                         "ep_ultimo_truque": t.unlock_log[-1][1] if len(t.unlock_log) == 5 else np.nan,
                          "acerto_medio_ep200_600": float(c[20:].mean()),
                          "aval_em_100pct_ep200_600": float((c[20:] >= 1.0).mean()),
+                         "esqueceu_algum_truque_ep200_600": bool((c[20:] < 1.0).any()),
                          "acerto_final": float(c[-1])})
         groups[name] = np.array(cs)
     df = pd.DataFrame(rows)
@@ -309,16 +315,18 @@ def e7_adestrador():
 
     x = np.arange(1, eps // EVAL_EVERY + 1) * EVAL_EVERY
     fig, ax = plt.subplots(figsize=(9, 5))
-    for i, (name, arr) in enumerate(groups.items()):
+    # a ablação ("sem revisão") fica só na tabela: na média de 30 sementes ela coincide com o
+    # Adestrador IA; a diferença aparece em quantas sementes o cachorro esquece algum truque
+    for i, (name, arr) in enumerate(list(groups.items())[:len(SERIES)]):
         m, s = arr.mean(0), arr.std(0)
         ax.fill_between(x, np.clip(m - s, 0, 1), np.clip(m + s, 0, 1), color=SERIES[i], alpha=0.15, lw=0)
         ax.plot(x, m, color=SERIES[i], label=name)
-    ax.set_ylim(0, 1.05)
     ax.set_xlim(0, eps)
     ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
     ax.set_xlabel("episódios de treino")
     ax.set_ylabel("acerto no teste do cachorro")
-    ax.set_title("E7 · Quem escolhe o comando: Adestrador IA × regra fixa × acaso", loc="left")
+    ax.set_title("E7 · Com o Adestrador IA, o cachorro aprende antes e não esquece", loc="left")
+    ax.set_ylim(0.4, 1.02)
     ax.legend(loc="lower right")
     fig.text(0.01, 0.01, f"Média ± desvio-padrão em {len(TEST_SEEDS)} sementes de teste · fases e esquecimento ligados",
              color=MUTED, fontsize=9)

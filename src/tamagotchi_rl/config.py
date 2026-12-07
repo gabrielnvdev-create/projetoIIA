@@ -38,8 +38,9 @@ class Config:
     recall_threshold: float = 0.05  # [SUPOSIÇÃO] abaixo disso o cachorro "não lembra" e hesita
 
     # --- Progressão por fases (currículo) ----------------------------------
-    use_curriculum: bool = True     # [PITCH] "Progressão por fases"
-    mastery_threshold: float = 0.8  # [SUPOSIÇÃO] taxa de acerto para liberar o próximo truque
+    use_curriculum: bool = True     # [PITCH] "Progressão por fases" (ensinar um truque de cada vez)
+    mastery_threshold: float = 0.8  # [SUPOSIÇÃO] desempenho para liberar o próximo truque
+                                    #   (regra fixa: taxa de acerto; Adestrador IA: nota)
     mastery_window: int = 20        # [SUPOSIÇÃO] janela (episódios) usada para medir o domínio
     review_prob: float = 0.3        # [SUPOSIÇÃO] chance de revisar um truque antigo
 
@@ -49,5 +50,9 @@ class Config:
     trainer_c: float = 0.3          # [SUPOSIÇÃO] constante do UCB1 do adestrador
     trainer_epsilon: float = 0.2    # [SUPOSIÇÃO] exploração do adestrador no modo ε-greedy
     trainer_alpha: float = 0.3      # [SUPOSIÇÃO] taxa das médias móveis de nota e progresso
+    trainer_discount: float = 0.97  # [SUPOSIÇÃO] quanto a contagem de treinos "se apaga" a cada sessão
+                                    #   (escolhido nas sementes de validação: 0.95–0.99 dão 100% de retenção)
+    trainer_min_sessions: int = 5   # [SUPOSIÇÃO] sessões mínimas de um truque antes de o adestrador
+                                    #   liberar o próximo (com nota ≥ mastery_threshold)
 
     seed: int = 42

@@ -3,9 +3,10 @@ LAÇO DE INTERAÇÃO: liga os agentes ao ambiente (percepção → ação → re
 
 Dois agentes participam:
 * o CACHORRO (agents.py) escolhe a ação e aprende com o biscoito;
-* o ADESTRADOR (adestrador.py), no modo "ia", escolhe qual comando treinar e
-  aprende com o progresso do cachorro. Nos outros modos, o comando vem de uma
-  regra fixa (fases) ou é sorteado.
+* o ADESTRADOR (adestrador.py), no modo "ia", escolhe qual comando treinar,
+  decide quando ensinar um truque novo e aprende com o progresso do cachorro.
+  Nos outros modos, o comando vem de uma regra fixa (fases) ou é sorteado
+  (servem só de comparação).
 
 Dois modos:
 * AUTOMÁTICO — o ambiente faz o papel do dono e dá o biscoito sozinho quando
@@ -70,9 +71,30 @@ class Trainer:
         self._manual: dict | None = None
 
     # ------------------------------------------------------------------ util
+    @property
+    def ia_in_charge(self) -> bool:
+        """True quando o Adestrador IA escolhe os comandos e decide quando liberar truques novos."""
+        return self.trainer_mode == "ia" and self.adestrador is not None
+
     def available_commands(self) -> tuple[str, ...]:
-        """Truques que já podem ser treinados (todos, se as fases estiverem desligadas)."""
+        """Truques que já podem ser treinados.
+
+        * modo "ia": o próprio Adestrador IA decidiu quais já ensinar;
+        * modo "fases" ou "aleatorio": a regra fixa das fases (currículo) libera;
+        * sem fases: todos desde o início.
+        """
+        if self.ia_in_charge:
+            return self.adestrador.active
         return self.curriculum.active if self.curriculum is not None else COMMANDS
+
+    @property
+    def unlock_log(self) -> list[tuple[str, int]]:
+        """(truque, episódio em que foi liberado), venha a decisão do adestrador ou da regra fixa."""
+        if self.ia_in_charge:
+            return self.adestrador.unlock_log
+        if self.curriculum is not None:
+            return self.curriculum.unlock_log
+        return [(c, 0) for c in COMMANDS]
 
     def _pick_command(self) -> str:
         self._decision = None
@@ -93,10 +115,14 @@ class Trainer:
     def _close_episode(self, res: EpisodeResult) -> EpisodeResult:
         self.agent.end_episode()
         if self.adestrador is not None:
-            # o adestrador observa toda sessão (inclusive as do modo manual)
-            self.adestrador.observe(res.command, res.success, res.steps)
+            # o adestrador observa toda sessão (inclusive as do modo manual e as dos outros modos,
+            # para a aba "Mente do adestrador" ter o que mostrar)
+            self.adestrador.observe(res.command, res.success, res.steps, res.optimal_steps, res.episode)
         self._forget_others(res.command)
-        if self.curriculum is not None:
+        if self.ia_in_charge:
+            # quem decide se já é hora de um truque novo é o Adestrador IA
+            res.unlocked = self.adestrador.maybe_unlock(res.episode)
+        elif self.curriculum is not None:
             unlocked_before = self.curriculum.unlocked
             if self.curriculum.record(res.command, res.success, res.episode):
                 res.unlocked = self.curriculum.order[unlocked_before]

@@ -35,7 +35,9 @@ def build(cfg: Config | None = None, algorithm: str = "Q-learning", exploration:
     curriculum = (Curriculum(mastery_threshold=cfg.mastery_threshold, mastery_window=cfg.mastery_window,
                              review_prob=cfg.review_prob) if cfg.use_curriculum else None)
     adestrador = AdestradorAgent(cfg.trainer_strategy, cfg.trainer_c, cfg.trainer_epsilon, cfg.trainer_alpha,
-                                 adestrador_rng)
+                                 adestrador_rng, gradual=cfg.use_curriculum,
+                                 mastery_threshold=cfg.mastery_threshold, min_sessions=cfg.trainer_min_sessions,
+                                 count_discount=cfg.trainer_discount)
     trainer = Trainer(env, agent, curriculum, cfg.decay_rate, trainer_rng,
                       adestrador=adestrador, trainer_mode=cfg.trainer_mode)
     trainer.config = cfg

@@ -27,11 +27,15 @@ O projeto tem **dois agentes de IA**:
 * **🐶 O cachorro (aprendiz)** usa **Q-learning** (α = 0,3 e ε-greedy com 10% de exploração, como no pitch)
   para aprender qual ação cada comando pede. Alguns truques exigem uma **sequência de ações**: para rolar,
   ele precisa estar deitado; para dar a pata, precisa estar sentado.
-* **🎓 O Adestrador IA** aprende **qual comando treinar e quando revisar**. Ele não vê a tabela Q do
-  cachorro: só observa o resultado de cada sessão e prefere o truque em que o cachorro mais está
-  melhorando ou esquecendo. A ideia vem do *Teacher-Student Curriculum Learning*, com escolha por UCB1.
+* **🎓 O Adestrador IA** aprende **qual comando treinar, quando revisar e quando ensinar um truque
+  novo**. Ele não vê a tabela Q do cachorro: só observa cada sessão e dá uma nota (1 = acertou pelo
+  caminho mais curto; 0 = errou). Prefere o truque em que o cachorro mais está melhorando ou esquecendo,
+  com um bônus de revisão para truques que ficaram tempo sem treino. A ideia vem do *Teacher-Student
+  Curriculum Learning*, com escolha por UCB1 com desconto.
 
-No modo manual, o adestrador é você, e o Adestrador IA apenas sugere o próximo truque. O projeto também
+**Analogia:** o cachorro é o aluno, que aprende a responder; o Adestrador IA é o professor, que olha as
+notas e decide qual matéria revisar e quando passar para a próxima. No treino automático, o Adestrador IA
+faz tudo sozinho. No modo manual, o adestrador é você, e o Adestrador IA apenas sugere o próximo truque. O projeto também
 implementa as outras ideias do pitch:
 
 * **memória que enfraquece:** sem treino, os pesos decaem;
@@ -64,17 +68,19 @@ streamlit run src/app.py
 # Reproduzir todos os experimentos e gráficos (≈ 30 s; gera results/*.csv e assets/*.png)
 python src/run_experiments.py
 
-# Testes automatizados (25 testes)
+# Testes automatizados (29 testes)
 python -m pytest
 ```
 
 **Roteiro sugerido para a demonstração ao vivo:**
 1. Aba **🍪 Treinar você mesmo**: dê o comando "senta", peça "Cachorro, tente!" e dê ou negue o biscoito.
    O painel ao lado mostra a tabela Q do estado e a atualização numérica do Q-learning.
-2. Aba **⚡ Treino automático**: rode 300 episódios e veja o caos virar convergência. A cada quadro,
-   aparece qual truque o Adestrador IA escolheu e por quê.
+2. Aba **⚡ Treino automático (Adestrador IA)**: rode 300 episódios. Agora o Adestrador IA faz tudo
+   sozinho: escolhe o truque, dá o biscoito e libera truques novos. A cada quadro aparece o motivo da
+   escolha; a curva mostra o caos virar convergência.
 3. Aba **🧠 Mente do cachorro**: veja a tabela Q colorida e compare o caminho aprendido com o ótimo da BFS.
-4. Aba **🎓 Mente do adestrador**: veja a nota, o progresso e as sessões de cada truque.
+4. Aba **🎓 Mente do adestrador**: veja a nota de cada truque ao longo do tempo e por que ele treinaria
+   cada um agora (progresso + bônus de revisão).
 5. Aba **📊 Métricas**: clique em "Passar um tempo sem treinar" para mostrar a memória enfraquecendo.
 6. Na barra lateral, troque o algoritmo do cachorro, α, γ, ε ou o adestrador (IA, regra fixa ou
    aleatório), clique em **Aplicar e reiniciar** e repita.
@@ -89,10 +95,10 @@ tamagotchi-rl/
 │   └── tamagotchi_rl/          # pacote com a lógica, separado por responsabilidade
 │       ├── environment.py      # AMBIENTE: comandos, posturas, transições, recompensa
 │       ├── agents.py           # AGENTE 1, o cachorro: Q-learning, SARSA, aleatório; memória que enfraquece
-│       ├── adestrador.py       # AGENTE 2, o adestrador: escolhe o comando pelo progresso do cachorro
+│       ├── adestrador.py       # AGENTE 2, o adestrador: escolhe o comando e libera truques novos
 │       ├── exploration.py      # políticas de exploração: ε-greedy, UCB1, softmax
 │       ├── trainer.py          # laço de interação dos agentes com o ambiente (automático e manual)
-│       ├── curriculum.py       # progressão por fases (quais truques já estão liberados)
+│       ├── curriculum.py       # regra fixa das fases (usada só no modo de comparação)
 │       ├── oracle.py           # BFS: caminho ótimo, usado só para avaliar
 │       ├── metrics.py          # métricas de desempenho e avaliação de teste
 │       ├── render.py           # pixel art do cachorro (SVG)
@@ -129,17 +135,23 @@ E1 a E6 estudam o **cachorro**, com o adestrador de regra fixa (fases), para iso
 
 O E7 compara **quem escolhe o comando** (600 episódios, fases e esquecimento ligados, 30 sementes de teste):
 
-| Adestrador | Episódios até 100% (mediana) | Último truque liberado (mediana) | Avaliações em 100% entre os episódios 200 e 600 |
-|---|---|---|---|
-| **Adestrador IA (UCB1)** | **100** | 84,5 | **99,8%** |
-| Regra fixa (fases) | 130 | 110 | 39,8% |
-| Comando aleatório | 260 | 198,5 | 87,6% |
+| Adestrador | Episódios até 100% (mediana) | Último truque liberado (mediana) | Avaliações em 100% entre os episódios 200 e 600 | Sementes em que algum truque foi esquecido |
+|---|---|---|---|---|
+| **Adestrador IA** | **85** | **53,5** | **100%** | **0 de 30** |
+| Regra fixa (fases) | 130 | 110 | 39,8% | 30 de 30 |
+| Comando aleatório | 260 | 198,5 | 87,6% | 27 de 30 |
+| *Ablação: Adestrador IA sem revisão* | 80 | 50,5 | 99,8% | 2 de 30 |
+
+A ablação usa o mesmo adestrador sem a "contagem que se apaga" (UCB1 clássico). Na média ela parece igual,
+mas em 2 das 30 sementes de teste (e em 3 das 10 de validação) o cachorro esqueceu algum truque, porque o
+adestrador parou de revisar o que já estava dominado. Com a revisão: nenhuma de 40.
 
 ![Adestrador IA × regra fixa × aleatório](assets/e7_adestrador.png)
 
 **Principais achados**
 * **O Adestrador IA ensina mais rápido e combate o esquecimento:** com a regra fixa, algum truque antigo
-  vive sendo esquecido (só 40% das avaliações ficam em 100%); com o adestrador, quase nunca (E7).
+  vive sendo esquecido (só 40% das avaliações ficam em 100%); com o Adestrador IA, nunca, em nenhuma das
+  30 sementes de teste (E7). Ele também libera o último truque bem antes (episódio 53,5 × 110).
 * **"Convergência em poucas rodadas" (pitch):** cada truque novo foi dominado em cerca de 20 a 30
   episódios (medianas de liberação das fases: 20, 49, 81 e 110). Os 5 truques ficaram corretos em todos
   os 15 casos de teste por volta do episódio 130.
@@ -174,4 +186,7 @@ Os demais gráficos estão em `assets/`: `e2_sensibilidade.png`, `e3_memoria.png
 7. MATIISEN, T.; OLIVER, A.; COHEN, T.; SCHULMAN, J. Teacher–Student Curriculum Learning. *IEEE
    Transactions on Neural Networks and Learning Systems*, 2020. <https://doi.org/10.1109/TNNLS.2019.2934906>
    (base do Adestrador IA)
-8. Documentação do Streamlit: <https://docs.streamlit.io/>
+8. GARIVIER, A.; MOULINES, E. On Upper-Confidence Bound Policies for Switching Bandit Problems. In:
+   *Algorithmic Learning Theory (ALT 2011)*. LNCS 6925, p. 174–188. Springer, 2011.
+   <https://doi.org/10.1007/978-3-642-24412-4_16> (UCB com desconto: o bônus de revisão do adestrador)
+9. Documentação do Streamlit: <https://docs.streamlit.io/>
