@@ -127,7 +127,6 @@ aprendizado nos **15 pares (comando, postura)**, 5 vezes cada. Detalhes em [`doc
 Os demais gráficos estão em `assets/`: `e2_sensibilidade.png`, `e3_memoria.png`, `e4_exploracao.png`,
 `e5_curriculo.png` e `e6_otimista.png`.
 
-> 📸 `[Inserir aqui uma captura de tela da interface rodando: aba "Treinar você mesmo"]`
 
 ## Referências
 
