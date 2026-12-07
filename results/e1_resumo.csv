@@ -1,0 +1,4 @@
+algoritmo,ep_ate_100pct_mediana,ep_ate_100pct_p25,ep_ate_100pct_p75,nunca_100pct,acerto_final,caminhos_otimos,tempo_treino_ms_medio,passos_medios_final
+Aleatório,,,,30,0.52,0.213,9.6,2.641
+Q-learning,130.0,120.0,130.0,0,0.982,0.843,13.7,1.439
+SARSA,130.0,120.0,130.0,0,0.979,0.847,15.8,1.431

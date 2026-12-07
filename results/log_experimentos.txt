@@ -1,0 +1,66 @@
+
+E1
+             ep_ate_100pct_mediana  ...  passos_medios_final
+algoritmo                          ...                     
+Aleatório                     NaN  ...                2.641
+Q-learning                  130.0  ...                1.439
+SARSA                       130.0  ...                1.431
+
+[3 rows x 8 columns]
+
+E2
+    parametro  valor  ...  acerto_final  caminhos_otimos
+0      alpha   0.05  ...      0.868000         0.640000
+1      alpha   0.10  ...      0.901333         0.778667
+2      alpha   0.30  ...      0.974667         0.822667
+3      alpha   0.50  ...      0.982667         0.802667
+4      alpha   0.90  ...      0.994667         0.830667
+5    epsilon   0.00  ...      0.961333         0.774667
+6    epsilon   0.05  ...      0.974667         0.825333
+7    epsilon   0.10  ...      0.974667         0.822667
+8    epsilon   0.30  ...      0.974667         0.825333
+9    epsilon   0.50  ...      0.978667         0.885333
+10     gamma   0.00  ...      0.857333         0.744000
+11     gamma   0.50  ...      0.952000         0.845333
+12     gamma   0.90  ...      0.974667         0.822667
+13     gamma   0.99  ...      0.982667         0.813333
+
+[14 rows x 6 columns]
+
+E3
+ limiar                0.00  0.05  0.10
+episodios_sem_treino                  
+0                      1.0  1.00  1.00
+25                     1.0  1.00  1.00
+50                     1.0  1.00  1.00
+75                     1.0  1.00  1.00
+100                    1.0  1.00  1.00
+125                    1.0  1.00  0.52
+150                    1.0  0.52  0.52
+200                    1.0  0.52  0.52
+re-treino (mediana): reaprender 60.0 | do zero 75.0
+
+E4
+                   ep_ate_100pct_mediana  ...  caminhos_otimos
+exploracao                               ...                 
+UCB1 (c=1)                        150.0  ...            0.642
+softmax (τ=0,1)                   130.0  ...            0.860
+ε-greedy (ε=0,1)                  130.0  ...            0.843
+
+[3 rows x 6 columns]
+
+E5
+                                   ep_ate_100pct_mediana  ...  caminhos_otimos
+modo                                                     ...                 
+com fases (currículo)                             130.0  ...            0.843
+todos os comandos desde o início                   80.0  ...            0.864
+
+[2 rows x 6 columns]
+
+E6
+                    ep_ate_100pct_mediana  ...  passos_medios_final
+inicializacao                             ...                     
+Q0 = 0 (padrão)                     80.0  ...                1.402
+Q0 = 1 (otimista)                   60.0  ...                1.320
+
+[2 rows x 7 columns]

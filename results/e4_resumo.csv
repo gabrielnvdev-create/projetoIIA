@@ -1,0 +1,4 @@
+exploracao,ep_ate_100pct_mediana,ep_ate_100pct_p25,ep_ate_100pct_p75,nunca_100pct,acerto_final,caminhos_otimos
+UCB1 (c=1),150.0,130.0,180.0,1,0.911,0.642
+"softmax (τ=0,1)",130.0,120.0,130.0,0,0.983,0.86
+"ε-greedy (ε=0,1)",130.0,120.0,130.0,0,0.982,0.843

@@ -1,0 +1,148 @@
+# 🐶 Tamagotchi RL: um cachorro virtual que aprende truques por reforço
+
+> *"Programamos o cachorro para aprender a sentar. Não programamos o cachorro para sentar."*
+
+**Disciplina:** Introdução à Inteligência Artificial (IMD3001)
+**Semestre:** `[preencher]`
+**Professor:** André Fonseca
+**Turma:** `[preencher]`
+
+## Integrantes do grupo
+
+* Gabriel do Nascimento Vieira (`[Matrícula]`)
+* João Victor Martins (`[Matrícula]`)
+* Thiago Benevides (`[Matrícula]`)
+* Paulo Carvalho (`[Matrícula]`)
+
+## Descrição do projeto
+
+Algoritmos de aprendizado por reforço (RL) costumam parecer abstratos: equações de Bellman e tabelas de
+probabilidade raramente são vistas *funcionando*. Este projeto é uma **ferramenta didática** em forma de
+Tamagotchi. O usuário dá um comando ao cachorro ("senta", "rola"...), o cachorro tenta uma ação, ganha um
+biscoito quando acerta e ajusta o comportamento. No início, as tentativas são caóticas; com o treino, ele
+converge para as ações certas. Tudo isso acontece **na frente do usuário**, com a tabela Q visível.
+
+O agente usa **Q-learning** (α = 0,3 e ε-greedy com 10% de exploração, como no pitch) sobre um ambiente em
+que alguns truques exigem uma **sequência de ações**: para rolar, o cachorro precisa estar deitado; para
+dar a pata, precisa estar sentado. O projeto também implementa as outras ideias do pitch:
+
+* **memória que enfraquece:** sem treino, os pesos decaem;
+* **progressão por fases:** nome → "senta" → "deita" → "rola" → "dá a pata".
+
+A interface permite comparar **SARSA** e um agente **aleatório** e trocar a política de exploração
+(**ε-greedy, UCB1, softmax**). Uma **busca em largura (BFS)** serve de oráculo para medir se o caminho
+aprendido é o mais curto possível.
+
+**Tecnologias:** Python 3.10+, NumPy, pandas, Matplotlib, Streamlit (interface) e pytest (testes).
+
+## Guia de instalação e execução
+
+### 1. Instalação das dependências
+
+Requer **Python 3.10 ou superior**.
+
+```bash
+git clone https://github.com/gabrielnvdev-create/projetoIIA.git
+cd projetoIIA
+pip install -r requirements.txt
+```
+
+### 2. Como executar
+
+```bash
+# Interface de demonstração (abre no navegador, em geral em http://localhost:8501)
+streamlit run src/app.py
+
+# Reproduzir todos os experimentos e gráficos (≈ 30 s; gera results/*.csv e assets/*.png)
+python src/run_experiments.py
+
+# Testes automatizados (20 testes)
+python -m pytest
+```
+
+**Roteiro sugerido para a demonstração ao vivo:**
+1. Aba **🍪 Treinar você mesmo**: dê o comando "senta", peça "Cachorro, tente!" e dê ou negue o biscoito.
+   O painel ao lado mostra a tabela Q do estado e a atualização numérica do Q-learning.
+2. Aba **⚡ Treino automático**: rode 300 episódios e veja o caos virar convergência, com os truques
+   sendo liberados por fases.
+3. Aba **🧠 Mente do cachorro**: veja a tabela Q colorida e compare o caminho aprendido com o ótimo da BFS.
+4. Aba **📊 Métricas**: clique em "Passar um tempo sem treinar" para mostrar a memória enfraquecendo.
+5. Na barra lateral, troque o algoritmo, α, γ, ε ou a exploração, clique em **Aplicar** e repita.
+
+## Estrutura de arquivos
+
+```
+tamagotchi-rl/
+├── src/
+│   ├── app.py                  # interface Streamlit (só apresentação, sem lógica de IA)
+│   ├── run_experiments.py      # experimentos E1–E6 (validação e teste)
+│   └── tamagotchi_rl/          # pacote com a lógica, separado por responsabilidade
+│       ├── environment.py      # AMBIENTE: comandos, posturas, transições, recompensa
+│       ├── agents.py           # AGENTES: Q-learning, SARSA, aleatório; memória que enfraquece
+│       ├── exploration.py      # políticas de exploração: ε-greedy, UCB1, softmax
+│       ├── trainer.py          # laço agente↔ambiente (modo automático e modo manual)
+│       ├── curriculum.py       # progressão por fases
+│       ├── oracle.py           # BFS: caminho ótimo, usado só para avaliar
+│       ├── metrics.py          # métricas de desempenho e avaliação de teste
+│       ├── render.py           # pixel art do cachorro (SVG)
+│       ├── factory.py          # monta ambiente + agente + treinador a partir da Config
+│       └── config.py           # parâmetros padrão, com a origem de cada um (pitch × suposição)
+├── tests/test_core.py          # testes automatizados
+├── docs/modelagem.md           # PEAS, arquitetura, decisões, experimentos, limitações
+├── results/                    # CSVs gerados pelos experimentos
+├── assets/                     # gráficos dos resultados
+└── requirements.txt
+```
+
+**Sobre `data/`:** o projeto **não usa um dataset externo**. Em aprendizado por reforço, os dados (as
+experiências estado → ação → recompensa) são gerados pela própria interação do agente com o ambiente.
+Os resultados dessas interações ficam em `results/`.
+
+## Resultados e demonstração
+
+Protocolo: os parâmetros foram analisados em **10 sementes de validação**; os resultados finais são
+reportados em **30 sementes de teste diferentes**. O "teste" mede a política sem exploração e sem
+aprendizado nos **15 pares (comando, postura)**, 5 vezes cada. Detalhes em [`docs/modelagem.md`](docs/modelagem.md).
+
+| Métrica (400 episódios, 30 sementes de teste) | Q-learning | SARSA | Aleatório |
+|---|---|---|---|
+| Episódios até 100% no teste (mediana [P25–P75]) | 130 [120–130] | 130 [120–130] | nunca |
+| Acerto final no teste | 98,2% | 97,9% | 52,0% (sorte) |
+| Caminhos ótimos (iguais aos da BFS) | 84,3% | 84,7% | 21,3% |
+| Passos médios até o biscoito (ótimo = 1,27) | 1,44 | 1,43 | 2,64 |
+| Tempo de treino (400 episódios) | ≈ 14 ms | ≈ 16 ms | ≈ 10 ms |
+
+![Curvas de aprendizado](assets/e1_curvas_algoritmos.png)
+
+**Principais achados**
+* **"Convergência em poucas rodadas" (pitch):** cada truque novo foi dominado em cerca de 20 a 30
+  episódios (medianas de liberação das fases: 20, 49, 81 e 110). Os 5 truques ficaram corretos em todos
+  os 15 casos de teste por volta do episódio 130.
+* **O γ importa por causa das sequências:** com γ = 0, nenhuma semente chegou a 100% (E2).
+* **Caminhos mais longos que o ótimo:** o agente às vezes "fixa" o primeiro caminho que deu biscoito.
+  A **inicialização otimista** (Q₀ = 1) elevou os caminhos ótimos de 86% para 95% (E6).
+* **Memória que enfraquece:** só multiplicar os pesos não muda o comportamento. O efeito aparece com o
+  limiar de lembrança, mas de forma abrupta, não gradual (E3).
+* **Fases:** o currículo deixa o aprendizado total mais lento (130 × 80 episódios). O ganho é didático,
+  não de eficiência (E5).
+
+Os demais gráficos estão em `assets/`: `e2_sensibilidade.png`, `e3_memoria.png`, `e4_exploracao.png`,
+`e5_curriculo.png` e `e6_otimista.png`.
+
+> 📸 `[Inserir aqui uma captura de tela da interface rodando: aba "Treinar você mesmo"]`
+
+## Referências
+
+1. RUSSELL, S.; NORVIG, P. *Artificial Intelligence: A Modern Approach*. 4. ed. Pearson, 2021. Caps. 2
+   (agentes), 3 (busca) e 22 (aprendizado por reforço). <https://aima.cs.berkeley.edu/>
+2. UNIVERSITY OF CALIFORNIA, Berkeley. *CS188: Introduction to Artificial Intelligence*.
+   <https://inst.eecs.berkeley.edu/~cs188/>
+3. WATKINS, C. J. C. H.; DAYAN, P. Q-learning. *Machine Learning*, v. 8, p. 279–292, 1992.
+   <https://doi.org/10.1007/BF00992698>
+4. SUTTON, R. S.; BARTO, A. G. *Reinforcement Learning: An Introduction*. 2. ed. MIT Press, 2018.
+   <http://incompleteideas.net/book/the-book-2nd.html>. Cap. 2 (ε-greedy, UCB, valores iniciais
+   otimistas) e cap. 6 (Q-learning e SARSA).
+5. AUER, P.; CESA-BIANCHI, N.; FISCHER, P. Finite-time Analysis of the Multiarmed Bandit Problem.
+   *Machine Learning*, v. 47, p. 235–256, 2002. <https://doi.org/10.1023/A:1013689704352> (UCB1)
+6. Material das aulas da disciplina IMD3001 (Aulas 01, 02 e 04 a 13) e "Orientação dos Projetos".
+7. Documentação do Streamlit: <https://docs.streamlit.io/>

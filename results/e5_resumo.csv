@@ -1,0 +1,3 @@
+modo,ep_ate_100pct_mediana,ep_ate_100pct_p25,ep_ate_100pct_p75,nunca_100pct,acerto_final,caminhos_otimos
+com fases (currículo),130.0,120.0,130.0,0,0.982,0.843
+todos os comandos desde o início,80.0,60.0,90.0,0,1.0,0.864
