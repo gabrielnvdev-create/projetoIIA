@@ -3,16 +3,14 @@
 > *"Programamos o cachorro para aprender a sentar. Não programamos o cachorro para sentar."*
 
 **Disciplina:** Introdução à Inteligência Artificial (IMD3001)
-**Semestre:** `[preencher]`
 **Professor:** André Fonseca
-**Turma:** `[preencher]`
 
 ## Integrantes do grupo
 
-* Gabriel do Nascimento Vieira (`[Matrícula]`)
-* João Victor Martins (`[Matrícula]`)
-* Thiago Benevides (`[Matrícula]`)
-* Paulo Carvalho (`[Matrícula]`)
+* Gabriel do Nascimento Vieira (20230035434)
+* João Victor Martins (20220004701)
+* Thiago Benevides (20210063576)
+* Paulo Carvalho (20250065870)
 
 ## Descrição do projeto
 
